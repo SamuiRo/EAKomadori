@@ -56,6 +56,7 @@ paths:
                 template: { type: string, description: 'Default DRAFT_CAROUSEL_TEMPLATE' }
                 format: { type: string }
                 title: { type: string }
+                out_dir: { type: string, description: 'Absolute folder for the PDF and previews (default DRAFT_OUTPUT_DIR, else OUTPUT_DIR/drafts/draft_<id>/)' }
       responses:
         '200':
           description: Rendered
@@ -66,7 +67,7 @@ paths:
                 properties:
                   ok: { type: boolean }
                   draft_id: { nullable: true }
-                  document_file: { type: string, description: 'Link to the PDF' }
+                  document_file: { type: string, description: 'Link to the PDF, or its path when an output folder is used' }
                   media: { type: array, items: { type: object, additionalProperties: true } }
                   result: { type: object }
         '400': { $ref: '#/components/responses/Error' }

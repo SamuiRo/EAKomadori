@@ -225,6 +225,60 @@ describe('server', () => {
     assert.equal(read_pdf_info(Buffer.from(await pdf.arrayBuffer())).pages, 2);
   });
 
+  test('POST /v1/drafts/carousel with out_dir writes the files there and returns their paths', async () => {
+    const media_dir = path.join(output_dir, '..', path.basename(output_dir) + '-media');
+
+    try {
+      const res = await fetch(`${base_url}/v1/drafts/carousel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          template: 'greet',
+          format:   'post_portrait',
+          out_dir:  media_dir,
+          draft: {
+            id: 8,
+            media: [
+              { position: 1, kind: 'slide', description: 'One', status: 'todo', file: null },
+              { position: 2, kind: 'slide', description: 'Two', status: 'todo', file: null },
+            ],
+          },
+        }),
+      });
+
+      assert.equal(res.status, 200);
+      const body = await res.json();
+
+      assert.equal(body.document_file, path.join(media_dir, 'draft_8.pdf'));
+      assert.deepEqual(body.media.map(item => item.file), [
+        path.join(media_dir, 'draft_8-01.png'), path.join(media_dir, 'draft_8-02.png'),
+      ]);
+      assert.equal(read_pdf_info(await readFile(body.document_file)).pages, 2);
+      assert.ok((await readFile(body.media[1].file)).length > 0);
+    } finally {
+      await rm(media_dir, { recursive: true, force: true });
+    }
+  });
+
+  test('POST /v1/drafts/carousel with a relative or non-string out_dir -> 400 INVALID_REQUEST', async () => {
+    for (const out_dir of ['media/drafts', 42]) {
+      const res = await fetch(`${base_url}/v1/drafts/carousel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          template: 'greet',
+          out_dir,
+          draft: { id: 9, media: [{ position: 1, kind: 'slide', description: 'X', status: 'todo', file: null }] },
+        }),
+      });
+
+      assert.equal(res.status, 400);
+      const body = await res.json();
+      assert.equal(body.error.code, 'INVALID_REQUEST');
+      assert.match(body.error.message, /out_dir/);
+    }
+  });
+
   test('POST /v1/drafts/carousel without a draft -> 400 INVALID_REQUEST', async () => {
     const res = await fetch(`${base_url}/v1/drafts/carousel`, {
       method: 'POST',

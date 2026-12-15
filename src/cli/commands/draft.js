@@ -6,7 +6,7 @@ import { create_render_service } from '../../core/create_render_service.js';
 import { RenderError } from '../../core/errors.js';
 import EanyraClient from '../../modules/drafts/eanyra_client.js';
 import DraftCarouselRunner from '../../modules/drafts/draft_carousel_runner.js';
-import { DRAFT_CAROUSEL_TEMPLATE, EANYRA_MCP_URL } from '../../config/app_config.js';
+import { DRAFT_CAROUSEL_TEMPLATE, DRAFT_OUTPUT_DIR, EANYRA_MCP_URL } from '../../config/app_config.js';
 import { format_bytes } from '../../shared/utils.js';
 
 const BOOLEANS = ['json', 'quiet', 'verbose', 'help', 'no-write'];
@@ -24,8 +24,11 @@ Options:
   -t, --template <name>   Template (default: DRAFT_CAROUSEL_TEMPLATE, now "${DRAFT_CAROUSEL_TEMPLATE}")
   -f, --format <key>      Format (default: the template's default_format)
       --title <text>      PDF title (default: draft_<id>)
-  -o, --out <path.pdf>    Write the PDF here (previews next to it) instead of
-                          OUTPUT_DIR/drafts/draft_<id>/
+      --out-dir <dir>     Write the PDF and previews into this folder (e.g.
+                          EANyra's media folder); default DRAFT_OUTPUT_DIR,
+                          now ${DRAFT_OUTPUT_DIR ?? 'unset -> OUTPUT_DIR/drafts/draft_<id>/'}
+  -o, --out <path.pdf>    Write the PDF to this exact path (previews next to it);
+                          not together with --out-dir
       --no-write          Render only; do not update the draft in EANyra
       --from-file <path>  Use a saved draft_get JSON instead of EANyra (never
                           writes; the updated media plan is in the result)
@@ -37,6 +40,7 @@ EANyra connection: EANYRA_MCP_URL (now ${EANYRA_MCP_URL}) and EANYRA_MCP_TOKEN.
 Examples:
   eavexa draft 21 -t starlith_carousel
   eavexa draft 21 --no-write --json
+  eavexa draft 21 --out-dir /srv/eanyra/media
   eavexa draft --from-file ./draft_21.json -o ./carousel.pdf --json`;
 
 export default async function draft_command(argv) {
@@ -96,6 +100,18 @@ function build_render_options(args) {
 
   if (typeof args.format === 'string') opts.format = args.format;
   if (typeof args.title === 'string') opts.title = args.title;
+
+  if (args['out-dir'] !== undefined) {
+    if (args.out !== undefined) {
+      throw new RenderError('INVALID_REQUEST', 'Use either --out (one PDF path) or --out-dir (a folder), not both');
+    }
+
+    if (typeof args['out-dir'] !== 'string' || !args['out-dir'].trim()) {
+      throw new RenderError('INVALID_REQUEST', '--out-dir needs a folder path');
+    }
+
+    opts.out_dir = path.resolve(args['out-dir']);
+  }
 
   if (args.out !== undefined) {
     if (typeof args.out !== 'string' || path.extname(args.out).toLowerCase() !== '.pdf') {

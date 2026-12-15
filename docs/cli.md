@@ -224,6 +224,7 @@ preview as `file`. Full contract (slide text → template vars, what is written 
 eavexa draft 21 -t starlith_carousel          # read, render, write back over EANyra's MCP
 eavexa draft 21 --no-write --json             # render only
 eavexa draft --from-file ./draft_21.json -o ./carousel.pdf --json   # no EANyra at all
+eavexa draft 21 --out-dir /srv/eanyra/media   # files straight into EANyra's media folder
 ```
 
 | Flag | Meaning |
@@ -231,7 +232,8 @@ eavexa draft --from-file ./draft_21.json -o ./carousel.pdf --json   # no EANyra 
 | `-t, --template <name>` | Template (default `DRAFT_CAROUSEL_TEMPLATE`, `example-carousel`) |
 | `-f, --format <key>` | Format (default: the template's `default_format`) |
 | `--title <text>` | PDF title (default `draft_<id>`) |
-| `-o, --out <path.pdf>` | Write the PDF (and previews) here instead of `OUTPUT_DIR/drafts/draft_<id>/` |
+| `--out-dir <dir>` | Write the PDF and previews into this folder (default `DRAFT_OUTPUT_DIR`, else `OUTPUT_DIR/drafts/draft_<id>/`) — see [drafts.md](drafts.md#output-folder) |
+| `-o, --out <path.pdf>` | Write the PDF to this exact path (previews next to it); not with `--out-dir` |
 | `--no-write` | Do not update the draft |
 | `--from-file <path>` | Use a saved `draft_get` JSON instead of EANyra; never writes |
 | `--json` / `--quiet` / `--verbose` | Output mode |

@@ -232,3 +232,58 @@ test('draft --from-file renders the example draft and returns the media plan to 
     await rm(work_dir, { recursive: true, force: true });
   }
 });
+
+test('draft --out-dir writes the PDF and previews into that folder and puts their paths in the media plan', async () => {
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-draft-outdir-'));
+
+  try {
+    const draft_path = fileURLToPath(new URL('../../templates/example-carousel/examples/draft.json', import.meta.url));
+    const media_dir = path.join(work_dir, 'media');
+
+    const { stdout } = await run_cli(['draft', '--from-file', draft_path, '-t', 'example-carousel', '--out-dir', media_dir, '--json']);
+    const report = JSON.parse(stdout.trim());
+
+    assert.equal(report.document_file, path.join(media_dir, 'draft_1.pdf'));
+    assert.deepEqual(
+      report.media.filter(item => item.kind === 'slide').map(item => item.file),
+      ['01', '02', '03'].map(n => path.join(media_dir, `draft_1-${n}.png`)),
+    );
+    assert.equal(read_pdf_info(await readFile(report.document_file)).pages, 3);
+    const last = report.result.previews[2];
+    assert.deepEqual(read_png_size(await readFile(path.join(media_dir, 'draft_1-03.png'))), { width: last.width, height: last.height });
+  } finally {
+    await rm(work_dir, { recursive: true, force: true });
+  }
+});
+
+test('draft uses DRAFT_OUTPUT_DIR when no --out-dir / -o is given; --out-dir overrides it', async () => {
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-draft-env-'));
+
+  try {
+    const draft_path = fileURLToPath(new URL('../../templates/example-carousel/examples/draft.json', import.meta.url));
+    const env_dir = path.join(work_dir, 'from_env');
+    const flag_dir = path.join(work_dir, 'from_flag');
+    const env = { ...process.env, DRAFT_OUTPUT_DIR: env_dir };
+
+    const by_env = JSON.parse((await run_cli(['draft', '--from-file', draft_path, '-t', 'example-carousel', '--json'], { env })).stdout.trim());
+    assert.equal(by_env.document_file, path.join(env_dir, 'draft_1.pdf'));
+    assert.equal(by_env.media[0].file, path.join(env_dir, 'draft_1-01.png'));
+    assert.equal(read_pdf_info(await readFile(by_env.document_file)).pages, 3);
+
+    const by_flag = JSON.parse((await run_cli(['draft', '--from-file', draft_path, '-t', 'example-carousel', '--out-dir', flag_dir, '--json'], { env })).stdout.trim());
+    assert.equal(by_flag.document_file, path.join(flag_dir, 'draft_1.pdf'));
+  } finally {
+    await rm(work_dir, { recursive: true, force: true });
+  }
+});
+
+test('draft refuses --out together with --out-dir', async () => {
+  await assert.rejects(
+    run_cli(['draft', '--from-file', 'x.json', '--out', 'a.pdf', '--out-dir', 'media', '--json']),
+    error => {
+      assert.equal(error.code, 2);
+      assert.match(error.stdout + error.stderr, /--out-dir/);
+      return true;
+    },
+  );
+});

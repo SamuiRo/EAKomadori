@@ -1,3 +1,4 @@
+import path from 'path';
 import { RenderError } from '../../core/errors.js';
 import { escape_html } from '../../shared/html_template.js';
 
@@ -48,14 +49,18 @@ export default class DraftCarousel {
    * @param {string} opts.template           Registry template name
    * @param {string} [opts.format]           Defaults to the template's default_format
    * @param {string} [opts.title]            PDF title (default `draft_<id>`)
+   * @param {string} [opts.out_dir]          Absolute folder to write the PDF and previews
+   *                                         into (default OUTPUT_DIR/drafts/draft_<id>/)
    * @param {Object} [opts.output]           `{ filename, dir, type }` override
    * @param {Object} [opts.origin]           Request origin (HTTP layer)
    * @returns {Object} Raw render request (slides + previews)
    */
-  build_request(draft, { template, format, title, output, origin } = {}) {
+  build_request(draft, { template, format, title, out_dir, output, origin } = {}) {
     if (!template) {
       throw new RenderError('INVALID_REQUEST', 'A template is required to render a draft carousel');
     }
+
+    this._check_out_dir(out_dir);
 
     const slides = this.slides_from_media(draft?.media);
 
@@ -79,7 +84,7 @@ export default class DraftCarousel {
       ...(format ? { format } : {}),
       slides: slides.map((slide, page) => this.description_to_vars(slide.description, page, slides.length)),
       pdf:    { title: title ?? name, previews: true },
-      output: { filename: `${name}.pdf`, dir: `drafts/${name}`, ...(output ?? {}) },
+      output: { filename: `${name}.pdf`, dir: out_dir ?? `drafts/${name}`, ...(output ?? {}) },
       metadata: { draft_id: draft.id ?? null, source: 'draft_carousel' },
       ...(origin ? { origin } : {}),
     };
@@ -158,6 +163,15 @@ export default class DraftCarousel {
   }
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
+
+  _check_out_dir(out_dir) {
+    if (out_dir === undefined || out_dir === null) return;
+
+    // Relative to what? The caller's cwd means nothing to the server — ask for the full path
+    if (typeof out_dir !== 'string' || !out_dir.trim() || !path.isAbsolute(out_dir)) {
+      throw new RenderError('INVALID_REQUEST', 'out_dir must be an absolute folder path', { out_dir });
+    }
+  }
 
   _variant(page, total) {
     if (page === 0) return 'cover';

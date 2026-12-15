@@ -5,6 +5,19 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-15
+
+### Added
+- **Output folder for the draft → carousel flow.** The PDF and page previews can go
+  straight into a chosen folder — typically EANyra's media folder, so the draft card can
+  show them — instead of `OUTPUT_DIR/drafts/draft_<id>/`. Three ways, most specific wins:
+  `eavexa draft --out-dir <dir>`, `"out_dir"` (absolute) in the `POST /v1/drafts/carousel`
+  body, and the new `DRAFT_OUTPUT_DIR` environment variable. The media plan then holds
+  the files' full paths in that folder, and `document_file` is the PDF's path there.
+  Without any of them nothing changes. `-o` cannot be combined with `--out-dir`; a
+  relative or non-string `out_dir` in the HTTP body is a 400. See
+  [docs/drafts.md](docs/drafts.md#output-folder).
+
 ## [2.3.0] - 2026-12-15
 
 ### Added

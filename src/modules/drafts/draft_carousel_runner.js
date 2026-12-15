@@ -1,5 +1,6 @@
 import DraftCarousel from './draft_carousel.js';
 import { RenderError } from '../../core/errors.js';
+import { DRAFT_OUTPUT_DIR } from '../../config/app_config.js';
 
 // EANyra refuses any change to a published draft.
 const READ_ONLY_STATUSES = ['published'];
@@ -22,11 +23,14 @@ export default class DraftCarouselRunner {
    * @param {Object} deps.service   RenderService
    * @param {Object} deps.client    EanyraClient (connected), or null for a file-based run
    * @param {DraftCarousel} [deps.carousel]
+   * @param {string|null} [deps.out_dir]  Default output folder (DRAFT_OUTPUT_DIR);
+   *                                      null keeps OUTPUT_DIR/drafts/draft_<id>/
    */
-  constructor({ service, client = null, carousel = new DraftCarousel() } = {}) {
+  constructor({ service, client = null, carousel = new DraftCarousel(), out_dir = DRAFT_OUTPUT_DIR } = {}) {
     this.service  = service;
     this.client   = client;
     this.carousel = carousel;
+    this.out_dir  = out_dir;
   }
 
   /**
@@ -34,7 +38,7 @@ export default class DraftCarouselRunner {
    * files to it.
    *
    * @param {number|string} draft_id
-   * @param {Object} opts  `{ template, format, title, output, write = true }`
+   * @param {Object} opts  `{ template, format, title, out_dir, output, write = true }`
    * @returns {Promise<Object>} `{ draft_id, result, media, document_file, written, skipped_reason }`
    */
   async run(draft_id, { write = true, ...render_opts } = {}) {
@@ -82,17 +86,23 @@ export default class DraftCarouselRunner {
    * EANyra — the returned `media` is what to send back with `draft_update`.
    *
    * @param {Object} draft
-   * @param {Object} opts  `{ template, format, title, output, origin }`
+   * With an output folder (`opts.out_dir`, else the runner's default) the
+   * files go straight into it and `document_file` is the PDF's path there —
+   * the caller chose that folder to read the files from. An explicit
+   * `opts.output` (CLI `-o`) wins over the default folder.
+   *
+   * @param {Object} opts  `{ template, format, title, out_dir, output, origin }`
    */
   async run_draft(draft, opts = {}) {
-    const request = this.carousel.build_request(draft, opts);
+    const out_dir = opts.out_dir ?? (opts.output ? null : this.out_dir);
+    const request = this.carousel.build_request(draft, { ...opts, out_dir });
     const result  = await this.service.render(request);
 
     return {
       draft_id:         draft.id ?? null,
       result,
       media:            this.carousel.apply_result(draft.media, result),
-      document_file:    result.url ?? result.path,
+      document_file:    out_dir ? result.path : (result.url ?? result.path),
       written:          false,
       document_written: false,
     };

@@ -98,6 +98,9 @@ export const EANYRA_MCP_URL          = process.env.EANYRA_MCP_URL ?? 'http://127
 export const EANYRA_MCP_TOKEN        = process.env.EANYRA_MCP_TOKEN ?? null;
 export const EANYRA_TIMEOUT_MS       = Number(process.env.EANYRA_TIMEOUT_MS ?? 15000);
 export const DRAFT_CAROUSEL_TEMPLATE = process.env.DRAFT_CAROUSEL_TEMPLATE ?? 'example-carousel';
+// Folder the draft carousel's PDF + previews go to (e.g. EANyra's media folder).
+// Unset: OUTPUT_DIR/drafts/draft_<id>/. A relative value is resolved from the cwd.
+export const DRAFT_OUTPUT_DIR        = process.env.DRAFT_OUTPUT_DIR ? path.resolve(process.env.DRAFT_OUTPUT_DIR) : null;
 
 // ─── Logging ─────────────────────────────────────────────────────────────────
 

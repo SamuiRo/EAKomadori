@@ -11,7 +11,7 @@
 **Name:** EAVexa  
 **Type:** CLI tool + REST API + batch runner (one core render service behind all three)  
 **Purpose:** Render HTML templates to PNG images, multi-page vector PDFs (carousels) and MP4/WebM/MOV/MKV videos, pixel-accurately and deterministically.  
-**Status:** Active (2.3.x)
+**Status:** Active (2.4.x)
 
 ---
 

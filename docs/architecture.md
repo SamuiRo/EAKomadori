@@ -324,6 +324,7 @@ Current environment-backed settings (see `.env.example`):
 | `MAX_SLIDES` | Max pages of one multi-page PDF render (`slides`), enforced during request normalization (default `100`). |
 | `EANYRA_MCP_URL` / `EANYRA_MCP_TOKEN` / `EANYRA_TIMEOUT_MS` | EANyra MCP endpoint, its Bearer token (secret), and the per-request timeout, for `eavexa draft` (see `docs/drafts.md`). |
 | `DRAFT_CAROUSEL_TEMPLATE` | Template for draft carousels when none is given (default `example-carousel`). |
+| `DRAFT_OUTPUT_DIR` | Folder for draft carousel files (e.g. EANyra's media folder); unset → `OUTPUT_DIR/drafts/draft_<id>/`. `--out-dir` / `out_dir` override it. |
 | `OUTPUT_DIR` / `OUTPUT_DIR_ALIAS` | Where artifacts are written, and the path a remote consumer (e.g. n8n in a container) should see instead. |
 | `TEMPLATES_DIR` / `BUILTIN_TEMPLATES_DIR` | User and builtin template registry roots. |
 | `JOB_STORE_DIR` | Where async job records live, one JSON file per job under a per-day folder (default `data/jobs`). |

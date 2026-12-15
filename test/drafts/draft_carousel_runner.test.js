@@ -1,7 +1,7 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'path';
-import { mkdtemp, readFile, rm } from 'fs/promises';
+import { access, mkdtemp, readFile, rm } from 'fs/promises';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import RenderService from '../../src/core/render_service.js';
@@ -44,7 +44,8 @@ describe('draft_carousel_runner', () => {
     await client.connect();
 
     try {
-      return await fn(eanyra, new DraftCarouselRunner({ service, client }));
+      // out_dir: null — a DRAFT_OUTPUT_DIR in the local .env must not move these files
+      return await fn(eanyra, new DraftCarouselRunner({ service, client, out_dir: null }));
     } finally {
       await client.close();
       await eanyra.close();
@@ -77,6 +78,53 @@ describe('draft_carousel_runner', () => {
       assert.equal(report.document_written, true);
       assert.equal(eanyra.drafts[1].document_file, report.result.path);
     });
+  });
+
+  test('with an output folder the PDF and previews land in it and the draft gets their full paths', async () => {
+    const media_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-media-'));
+
+    try {
+      await with_eanyra({ drafts: { 1: structuredClone(example) }, document_file: true }, async (eanyra, runner) => {
+        const report = await runner.run(1, { template: 'example-carousel', out_dir: media_dir });
+
+        assert.equal(report.result.local_path, path.join(media_dir, 'draft_1.pdf'));
+        assert.equal(report.document_file, report.result.path);
+        assert.equal(eanyra.drafts[1].document_file, path.join(media_dir, 'draft_1.pdf'));
+
+        const files = eanyra.drafts[1].media.filter(item => item.kind === 'slide').map(item => item.file);
+        assert.deepEqual(files, ['01', '02', '03'].map(n => path.join(media_dir, `draft_1-${n}.png`)));
+        await Promise.all(files.map(file => access(file)));
+      });
+    } finally {
+      await rm(media_dir, { recursive: true, force: true });
+    }
+  });
+
+  test('the runner default folder (DRAFT_OUTPUT_DIR) applies unless out_dir or an explicit output is given', async () => {
+    const default_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-default-'));
+    const other_dir   = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-other-'));
+
+    try {
+      const runner = new DraftCarouselRunner({ service, out_dir: default_dir });
+
+      const by_default = await runner.run_draft(structuredClone(example), { template: 'example-carousel' });
+      assert.equal(path.dirname(by_default.result.local_path), default_dir);
+      assert.equal(by_default.media[0].file, path.join(default_dir, 'draft_1-01.png'));
+
+      const by_option = await runner.run_draft(structuredClone(example), { template: 'example-carousel', out_dir: other_dir });
+      assert.equal(path.dirname(by_option.result.local_path), other_dir);
+
+      const explicit = await runner.run_draft(structuredClone(example), {
+        template: 'example-carousel', output: { filename: 'exact.pdf', dir: other_dir },
+      });
+      assert.equal(explicit.result.local_path, path.join(other_dir, 'exact.pdf'));
+
+      const unset = await new DraftCarouselRunner({ service, out_dir: null }).run_draft(structuredClone(example), { template: 'example-carousel' });
+      assert.equal(unset.result.local_path, path.join(output_dir, 'drafts', 'draft_1', 'draft_1.pdf'));
+    } finally {
+      await rm(default_dir, { recursive: true, force: true });
+      await rm(other_dir, { recursive: true, force: true });
+    }
   });
 
   test('does not write when the slides changed during the render, keeps non-slide edits otherwise', async () => {

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'path';
 import DraftCarousel from '../../src/modules/drafts/draft_carousel.js';
 import { RenderError } from '../../src/core/errors.js';
 
@@ -69,6 +70,28 @@ test('build_request rejects a draft without slides, a missing template, and an u
     assert.throws(() => carousel.build_request(draft, opts), error => {
       assert.ok(error instanceof RenderError);
       assert.equal(error.code, 'INVALID_REQUEST');
+      return true;
+    });
+  }
+});
+
+test('build_request puts the files straight into an absolute out_dir; -o style output still wins', () => {
+  const out_dir = path.resolve('eanyra-media');
+  const request = carousel.build_request({ id: 21, media: MEDIA }, { template: 'example-carousel', out_dir });
+
+  assert.deepEqual(request.output, { filename: 'draft_21.pdf', dir: out_dir });
+
+  const explicit = carousel.build_request({ id: 21, media: MEDIA }, {
+    template: 'example-carousel', out_dir, output: { filename: 'x.pdf', dir: '/elsewhere' },
+  });
+  assert.deepEqual(explicit.output, { filename: 'x.pdf', dir: '/elsewhere' });
+});
+
+test('build_request rejects an out_dir that is relative, empty or not a string', () => {
+  for (const out_dir of ['media', '../up', '', '   ', 42, {}]) {
+    assert.throws(() => carousel.build_request({ id: 1, media: MEDIA }, { template: 't', out_dir }), error => {
+      assert.equal(error.code, 'INVALID_REQUEST');
+      assert.match(error.message, /out_dir/);
       return true;
     });
   }

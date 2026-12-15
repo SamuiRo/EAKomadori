@@ -46,7 +46,9 @@ eavexa draft 21 -t starlith_carousel
 
 1. Reads the draft over EANyra's MCP endpoint (`draft_get`).
 2. Renders the slides into `OUTPUT_DIR/drafts/draft_21/draft_21.pdf` and
-   `draft_21-01.png`, `draft_21-02.png`, … next to it (`-o path.pdf` to put them elsewhere).
+   `draft_21-01.png`, `draft_21-02.png`, … next to it — or into the
+   [output folder](#output-folder) (`--out-dir`, `DRAFT_OUTPUT_DIR`), or to one exact
+   path with `-o path.pdf` (previews next to it).
 3. Reads the draft again. If its slides changed meanwhile, it stops without writing
    anything (`EANYRA_FAILED`, "run it again"). Edits to non-slide items are kept.
 4. Writes the media plan back with `draft_update`: slides `ready`, `file` = their preview.
@@ -66,6 +68,7 @@ token in EANyra's settings, and set:
 | `EANYRA_MCP_TOKEN` | — | Bearer token. **Secret** — a real environment variable, never `.env` in git |
 | `EANYRA_TIMEOUT_MS` | `15000` | Per-request timeout towards EANyra |
 | `DRAFT_CAROUSEL_TEMPLATE` | `example-carousel` | Template when `-t` is not given |
+| `DRAFT_OUTPUT_DIR` | — | [Output folder](#output-folder) for the PDF and previews |
 
 EAVexa talks MCP with plain `fetch` (initialize → `tools/call`), so no MCP SDK dependency.
 
@@ -79,7 +82,8 @@ For EANyra (or n8n) to call with a draft it already holds:
   "draft":    { "id": 21, "media": [ /* as draft_get returns it */ ] },
   "template": "starlith_carousel",   // default DRAFT_CAROUSEL_TEMPLATE
   "format":   "post_portrait",       // default: the template's default_format
-  "title":    "What SKILL.md is for" // PDF title, default draft_<id>
+  "title":    "What SKILL.md is for", // PDF title, default draft_<id>
+  "out_dir":  "/srv/eanyra/media"     // optional absolute folder, see below
 }
 // 200
 {
@@ -93,12 +97,40 @@ For EANyra (or n8n) to call with a draft it already holds:
 
 `document_file` is a fetchable link to the PDF (a job record is stored for it, as for any
 sync render); the slide `file`s are the preview paths (`OUTPUT_DIR_ALIAS`-translated).
-EAVexa does not write to EANyra from this route — the caller saves `media`.
+With an output folder (`out_dir`, or `DRAFT_OUTPUT_DIR` on the server) `document_file` is
+the PDF's path in that folder instead. EAVexa does not write to EANyra from this route —
+the caller saves `media`.
+
+## Output folder
+
+By default the files go to `OUTPUT_DIR/drafts/draft_<id>/`. To put them where the draft's
+owner can serve them — typically EANyra's media folder, so the draft card can show the
+previews and the PDF — give EAVexa a folder. The PDF and previews then go **straight into
+that folder** (`draft_<id>.pdf`, `draft_<id>-01.png`, …; the names already carry the draft
+id) and the media plan gets their **full paths** there, as does `document_file`.
+
+| Way | Where | Wins over |
+| --- | --- | --- |
+| `--out-dir <dir>` | `eavexa draft` (relative → from the current folder) | `DRAFT_OUTPUT_DIR` |
+| `"out_dir": "<abs dir>"` | `POST /v1/drafts/carousel` body (must be absolute) | `DRAFT_OUTPUT_DIR` |
+| `DRAFT_OUTPUT_DIR` | environment of `eavexa draft` / `eavexa serve` (relative → from the cwd) | the default |
+
+`-o path.pdf` (one exact file) cannot be combined with `--out-dir` and also ignores
+`DRAFT_OUTPUT_DIR`. The folder is created if missing. As with every render, each file gets
+a `<file>.meta.json` sidecar next to it. If the folder is inside `OUTPUT_DIR` and
+`OUTPUT_DIR_ALIAS` is set, the paths are alias-translated like any other result path.
+
+EAVexa knows nothing about EANyra's folder layout — it only writes where it is told.
+Which folders EANyra serves on the card is EANyra's own setting. Note that `out_dir` in
+the HTTP body lets any caller with the API key choose where on the server files are
+written (the same reach `output.dir` on `/v1/render` already has) — keep `eavexa serve`
+behind `EAVEXA_API_KEY` when it is reachable by anything but EANyra.
 
 ## What the EANyra side needs
 
 Works today with EANyra ≥ 5.6.0 (media plan) served with its MCP endpoint
-(`npm run serve -- --mcp` in EANyra): slides get their previews. For the PDF itself to show
+(`npm run serve -- --mcp` in EANyra): slides get their previews. For the card to *show*
+them, point the [output folder](#output-folder) at a folder EANyra serves files from. For the PDF itself to show
 on the draft card, EANyra needs a draft-level `document_file` (path or URL): accepted by
 `draft_update` (and `draft_create`), returned by `draft_get`, shown as a link on the card.
 EAVexa sends it automatically as soon as `draft_update` declares that field.
