@@ -10,8 +10,8 @@
 
 **Name:** EAVexa  
 **Type:** CLI tool + REST API + batch runner (one core render service behind all three)  
-**Purpose:** Render HTML templates to PNG images and MP4/WebM/MOV/MKV videos, pixel-accurately and deterministically.  
-**Status:** Active (2.0.x)
+**Purpose:** Render HTML templates to PNG images, multi-page vector PDFs (carousels) and MP4/WebM/MOV/MKV videos, pixel-accurately and deterministically.  
+**Status:** Active (2.2.x)
 
 ---
 
@@ -100,7 +100,7 @@ import { chunk, unique, format_bytes, format_duration } from './shared/utils.js'
 | Location                    | Responsibility                                                        |
 |-----------------------------|-----------------------------------------------------------------------|
 | `src/core/`                 | `RenderService` (the single render entry point), queue, browser pool, job store, storage, template registry, webhook notifier |
-| `src/modules/renderer/`     | `ImageRenderer`, `VideoRenderer`, `FfmpegEncoder`                     |
+| `src/modules/renderer/`     | `ImageRenderer` (PNG + multi-page PDF), `VideoRenderer`, `FfmpegEncoder` |
 | `src/modules/jobs/`         | `jobs.json` loading and render-job building                           |
 | `src/modules/orchestrator/` | Batch run orchestration and result reporting                          |
 | `src/cli/`                  | `eavexa` command and subcommands                                      |

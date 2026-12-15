@@ -101,6 +101,7 @@ async function respond_with_result(res, result, output_type) {
         'X-Render-Height': String(result.height),
         'X-Render-Duration-Ms': String(result.timings.total_ms),
         'X-Result-Path': result.path,
+        ...(result.pages ? { 'X-Render-Pages': String(result.pages) } : {}),
       });
 
       const stream = createReadStream(result.local_path);

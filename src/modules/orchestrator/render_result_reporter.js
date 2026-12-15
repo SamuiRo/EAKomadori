@@ -24,6 +24,11 @@ export default class RenderResultReporter {
     const rel_path = path.relative(this.output_dir, result.local_path ?? result.path);
     const size     = format_bytes(result.bytes);
 
+    if (result.type === 'pdf') {
+      print(`${rel_path}  ->  ${result.pages} pages  ${result.width}x${result.height}pt  (${size})`, 'success');
+      return;
+    }
+
     if (result.type === 'video') {
       print(
         `${rel_path}  ->  ${result.width}x${result.height}px  @${result.dpr}x  ${result.frames} frames  ${result.fps}fps  (${size})`,

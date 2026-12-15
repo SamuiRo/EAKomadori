@@ -4,12 +4,13 @@ import { new_render_id } from './ids.js';
 import { build_render_options } from '../config/render_config.js';
 import { validate_vars } from './template_manifest.js';
 import {
-  MAX_WIDTH, MAX_HEIGHT, MAX_VIDEO_DURATION, MAX_FPS, MAX_FRAMES,
+  MAX_WIDTH, MAX_HEIGHT, MAX_VIDEO_DURATION, MAX_FPS, MAX_FRAMES, MAX_SLIDES,
   SYNC_MAX_COST, RENDER_TIMEOUT_MS, NETWORK_TIMEOUT_MS, FONT_TIMEOUT_MS,
   TEMPLATE_ALLOWED_HOSTS,
 } from '../config/app_config.js';
 
 const DEFAULT_VIDEO = { fps: 30, crf: 18, preset: 'medium', webm_crf: 32, keep_frames: false };
+const PDF_EXTENSION = '.pdf';
 
 /**
  * Normalize a raw request (CLI flags, HTTP body, or a jobs.json entry) into
@@ -24,12 +25,20 @@ export async function normalize_request(raw, ctx = {}) {
   const source     = await resolve_source(raw.source ?? {}, ctx);
 
   const format = normalize_format(raw.format ?? source.template?.manifest?.default_format);
-  const vars   = normalize_vars(raw.vars, source.template?.manifest);
+  const pdf    = normalize_pdf(raw, source.template?.manifest);
+  const vars   = pdf ? { ...(raw.vars ?? {}) } : normalize_vars(raw.vars, source.template?.manifest);
 
-  const raw_video = raw.video !== undefined ? raw.video : source.template?.manifest?.video ?? null;
+  // A PDF is a set of still pages — a template's own video config never
+  // applies to it, and an explicit `video` alongside it is a contradiction.
+  if (pdf && raw.video) {
+    throw new RenderError('INVALID_REQUEST', 'A PDF render cannot also be a video render — drop "video" or the PDF output');
+  }
+
+  const raw_video = pdf ? null : raw.video !== undefined ? raw.video : source.template?.manifest?.video ?? null;
   const video      = raw_video ? normalize_video(raw_video) : null;
 
-  const cost = { frames: video ? Math.round(video.duration * video.fps) : 1, estimate_ms: null };
+  const frames = video ? Math.round(video.duration * video.fps) : pdf ? pdf.slides.length : 1;
+  const cost   = { frames, estimate_ms: null };
 
   if (cost.frames > MAX_FRAMES) {
     throw new RenderError('LIMIT_EXCEEDED', `Frame count ${cost.frames} exceeds MAX_FRAMES (${MAX_FRAMES})`, {
@@ -49,7 +58,8 @@ export async function normalize_request(raw, ctx = {}) {
     format,
     vars,
     video,
-    output:  normalize_output(raw.output, render_id, video),
+    pdf,
+    output:  normalize_output(raw.output, render_id, video, pdf),
     options: normalize_options(raw.options),
     callback: raw.callback_url ? { url: raw.callback_url, headers: raw.callback_headers ?? {} } : null,
     metadata: raw.metadata ?? {},
@@ -199,6 +209,63 @@ function normalize_video(raw_video) {
   };
 }
 
+// ─── PDF ───────────────────────────────────────────────────────────────────
+
+/**
+ * A request becomes a multi-page PDF when it carries `slides` (one vars
+ * object per page) or asks for a `.pdf` output filename (a one-page PDF from
+ * `vars`). Every slide is `vars` (shared across pages) overlaid with its own
+ * entries, validated against the template manifest on its own.
+ */
+function normalize_pdf(raw, manifest) {
+  const filename = raw.output?.filename;
+  const wants_pdf_file = typeof filename === 'string' && path.extname(filename).toLowerCase() === PDF_EXTENSION;
+
+  if (raw.slides === undefined && !wants_pdf_file) return null;
+
+  if (raw.slides !== undefined) {
+    if (!Array.isArray(raw.slides) || raw.slides.length === 0) {
+      throw new RenderError('INVALID_REQUEST', '"slides" must be a non-empty array of vars objects, one per PDF page');
+    }
+
+    if (filename !== undefined && !wants_pdf_file) {
+      throw new RenderError('INVALID_REQUEST', `"slides" renders a PDF — output.filename must end in ${PDF_EXTENSION}`, { filename });
+    }
+  }
+
+  const raw_slides = raw.slides ?? [{}];
+
+  if (raw_slides.length > MAX_SLIDES) {
+    throw new RenderError('LIMIT_EXCEEDED', `${raw_slides.length} slides exceed MAX_SLIDES (${MAX_SLIDES})`, {
+      slides: raw_slides.length, max_slides: MAX_SLIDES,
+    });
+  }
+
+  const slides = raw_slides.map((slide, index) => {
+    if (!slide || typeof slide !== 'object' || Array.isArray(slide)) {
+      throw new RenderError('INVALID_REQUEST', `slides[${index}] must be an object of template vars`, { index });
+    }
+
+    try {
+      return normalize_vars({ ...(raw.vars ?? {}), ...slide }, manifest);
+    } catch (error) {
+      if (error instanceof RenderError) {
+        throw new RenderError(error.code, `slides[${index}]: ${error.message}`, { ...error.details, slide: index });
+      }
+
+      throw error;
+    }
+  });
+
+  const raw_pdf = raw.pdf ?? {};
+
+  return {
+    slides,
+    title:    typeof raw_pdf.title === 'string' ? raw_pdf.title : null,
+    previews: raw_pdf.previews === true,
+  };
+}
+
 // ─── Mode ──────────────────────────────────────────────────────────────────
 
 function decide_mode(raw, cost) {
@@ -216,7 +283,7 @@ function decide_mode(raw, cost) {
 const SUPPORTED_OUTPUT_TYPES = ['binary', 'base64', 'url', 'path'];
 const PLANNED_OUTPUT_TYPES   = ['s3', 'push'];
 
-function normalize_output(raw_output = {}, render_id, video) {
+function normalize_output(raw_output = {}, render_id, video, pdf) {
   const type = raw_output.type ?? 'binary';
 
   if (PLANNED_OUTPUT_TYPES.includes(type)) {
@@ -229,7 +296,7 @@ function normalize_output(raw_output = {}, render_id, video) {
 
   return {
     type,
-    filename: raw_output.filename ?? `${render_id}.${video ? 'mp4' : 'png'}`,
+    filename: raw_output.filename ?? `${render_id}.${video ? 'mp4' : pdf ? 'pdf' : 'png'}`,
     dir:      raw_output.dir ?? null,
     s3:       raw_output.s3 ?? null,
     push:     raw_output.push ?? null,

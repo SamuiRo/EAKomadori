@@ -41,3 +41,16 @@ test('build_render_jobs maps every job through build_render_job', () => {
   assert.equal(requests[0].output.dir, 'a');
   assert.deepEqual(requests[1].video, { duration: 2 });
 });
+
+test('build_render_job passes slides and pdf options through for PDF jobs', () => {
+  const builder = new RenderJobBuilder({ inputs_dir: path.join(tmpdir(), 'eavexa-test-inputs-pdf') });
+
+  const request = builder.build_render_job({
+    id: 'deck', template: 't.html', output: 'deck.pdf', format: 'post_portrait',
+    slides: [{ TITLE: 'A' }, { TITLE: 'B' }], pdf: { previews: true },
+  });
+
+  assert.deepEqual(request.slides, [{ TITLE: 'A' }, { TITLE: 'B' }]);
+  assert.deepEqual(request.pdf, { previews: true });
+  assert.deepEqual(request.output, { filename: 'deck.pdf', dir: 'deck' });
+});

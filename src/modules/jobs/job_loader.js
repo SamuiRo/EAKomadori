@@ -2,7 +2,7 @@ import path         from 'path';
 import { readFile } from 'fs/promises';
 import { JOBS_FILE } from '../../config/app_config.js';
 import { VIDEO_OUTPUT_EXTENSIONS } from '../../config/video_config.js';
-import { IMAGE_OUTPUT_EXTENSIONS } from '../../config/render_config.js';
+import { IMAGE_OUTPUT_EXTENSIONS, PDF_OUTPUT_EXTENSIONS } from '../../config/render_config.js';
 
 /**
  * Loads and validates enabled render jobs from jobs.json.
@@ -74,9 +74,15 @@ export default class JobLoader {
       );
     }
 
-    if (!job.video && !IMAGE_OUTPUT_EXTENSIONS.includes(output_ext)) {
+    if (job.slides !== undefined && !PDF_OUTPUT_EXTENSIONS.includes(output_ext)) {
+      throw new Error(`Job "${job.id}" has "slides", but output must be: ${PDF_OUTPUT_EXTENSIONS.join(', ')}`);
+    }
+
+    const still_extensions = [...IMAGE_OUTPUT_EXTENSIONS, ...PDF_OUTPUT_EXTENSIONS];
+
+    if (!job.video && !still_extensions.includes(output_ext)) {
       throw new Error(
-        `Job "${job.id}" outputs "${output_ext}", but image jobs must be: ${IMAGE_OUTPUT_EXTENSIONS.join(', ')}`,
+        `Job "${job.id}" outputs "${output_ext}", but image/PDF jobs must be: ${still_extensions.join(', ')}`,
       );
     }
   }

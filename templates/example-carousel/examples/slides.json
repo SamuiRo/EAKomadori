@@ -1,0 +1,23 @@
+[
+  {
+    "VARIANT": "cover",
+    "PAGE": "01",
+    "TOTAL": "03",
+    "TITLE": "Carousels, straight to PDF",
+    "BODY": "<p>One command, one file, ready to upload as a LinkedIn document.</p>"
+  },
+  {
+    "VARIANT": "text",
+    "PAGE": "02",
+    "TOTAL": "03",
+    "TITLE": "Every slide is a page",
+    "BODY": "<ul><li>Exactly 1080 × 1350, no margins</li><li>Text stays vector and selectable</li><li>Fonts and images load like the PNG render</li></ul>"
+  },
+  {
+    "VARIANT": "end",
+    "PAGE": "03",
+    "TOTAL": "03",
+    "TITLE": "No manual stitching",
+    "BODY": "<p>eavexa render -t example-carousel --slides slides.json -o carousel.pdf</p>"
+  }
+]

@@ -251,6 +251,18 @@ components:
           description: Preset key, "WxH@dpr", or {width,height,device_scale_factor}
         vars: { type: object, additionalProperties: true }
         video: { type: object, nullable: true }
+        slides:
+          type: array
+          description: >-
+            Render one multi-page PDF, a page per entry. Each entry is a vars object
+            overlaid on `vars`; output.filename must end in .pdf. Not combinable with video.
+          minItems: 1
+          items: { type: object, additionalProperties: true }
+        pdf:
+          type: object
+          properties:
+            title: { type: string, description: 'PDF metadata title (default: filename without .pdf)' }
+            previews: { type: boolean, description: 'Also store a PNG of every page' }
         output: { type: object }
         options: { type: object }
         callback_url: { type: string }
@@ -284,7 +296,7 @@ components:
         started_at: { type: string, format: date-time, nullable: true }
         finished_at: { type: string, format: date-time, nullable: true }
         template: { type: string, nullable: true }
-        type: { type: string, enum: [image, video] }
+        type: { type: string, enum: [image, video, pdf] }
         metadata: { type: object, additionalProperties: true }
         result: { type: object, nullable: true }
         error: { type: object, nullable: true }

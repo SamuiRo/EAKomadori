@@ -2,14 +2,18 @@ import { chromium }          from 'playwright';
 import { build_render_options } from '../../config/render_config.js';
 import { CHROME_PATH, NETWORK_TIMEOUT_MS, FONT_TIMEOUT_MS, VIDEO_TAG_TIMEOUT_MS } from '../../config/app_config.js';
 import { build_launch_args, resolve_executable_path, prime_local_file_origin } from '../../shared/chromium.js';
-import { inject_base_url, inject_font_preloads } from '../../shared/html_template.js';
+import { inject_base_url, inject_font_preloads, build_pdf_document } from '../../shared/html_template.js';
 import { sleep }              from '../../shared/utils.js';
 import { log }                from '../../shared/logger.js';
+
+const POINTS_PER_INCH   = 72;
+const PDF_POINTS_PER_PX = 4 / 3;
 
 // ─── ImageRenderer ────────────────────────────────────────────────────────────
 
 /**
- * Renders HTML templates to pixel-perfect PNG images using Playwright + Chromium.
+ * Renders HTML templates to pixel-perfect PNG images, and sets of them to
+ * multi-page vector PDFs, using Playwright + Chromium.
  *
  * Usage:
  *   const renderer = new ImageRenderer();
@@ -120,7 +124,99 @@ export default class ImageRenderer {
     }
   }
 
+  /**
+   * Render several HTML documents into one multi-page PDF — one page per
+   * document, each page exactly the format's CSS size with no margins, text
+   * kept as vector glyphs (Chromium's print path, not screenshots).
+   *
+   * @param {string[]}      pages_html  One full HTML document per page, vars already applied
+   * @param {string|Object} format      Format key or { width, height, device_scale_factor }
+   * @param {Object}        [opts]
+   * @param {string}        [opts.base_url]  Base URL for resolving relative assets
+   * @param {string}        [opts.title]     PDF document title
+   * @returns {Promise<Buffer>}  Raw PDF bytes
+   */
+  async render_pdf(pages_html, format, opts = {}) {
+    if (!this.browser) throw new Error('Call connect() before render_pdf()');
+    if (!pages_html.length) throw new Error('render_pdf() needs at least one page');
+
+    const { viewport } = build_render_options(format);
+    const context = await this.browser.newContext({ viewport });
+    const page = await context.newPage();
+    page.setDefaultTimeout(this.network_timeout_ms);
+
+    try {
+      const pages = opts.base_url
+        ? pages_html.map(page_html => inject_base_url(page_html, opts.base_url))
+        : pages_html;
+
+      const document_html = build_pdf_document(pages, {
+        width:  viewport.width,
+        height: viewport.height,
+        title:  opts.title ?? '',
+      });
+
+      await prime_local_file_origin(page, opts.base_url);
+
+      // Templates are designed for the screen — keep print-only CSS out of it
+      await page.emulateMedia({ media: 'screen' });
+
+      await page.setContent(document_html, {
+        waitUntil: 'networkidle',
+        timeout:   this.network_timeout_ms,
+      });
+
+      const frames = page.mainFrame().childFrames();
+
+      await Promise.all(frames.map(async frame => {
+        await this._wait_for_fonts(frame);
+        await this._prepare_videos(frame);
+        await this._freeze_animations(frame);
+      }));
+
+      if (this.settle_ms > 0) {
+        await page.waitForTimeout(this.settle_ms);
+      }
+
+      // One CSS px becomes one PDF point: the paper is sized in points (as
+      // inches, the unit page.pdf() takes) and the content is scaled up by
+      // 4/3 (pt per px), so a 1080×1350 format prints on a 1080×1350 pt page
+      // and still lays out at 1080 CSS px wide. Sizing the paper in px
+      // instead (810×1012.5 pt) gets its height rounded up to 1/100 inch by
+      // Chromium, leaving an empty strip under every slide.
+      return await page.pdf({
+        width:           `${viewport.width / POINTS_PER_INCH}in`,
+        height:          `${viewport.height / POINTS_PER_INCH}in`,
+        scale:           PDF_POINTS_PER_PX,
+        printBackground: true,
+        margin:          { top: '0', right: '0', bottom: '0', left: '0' },
+      });
+
+    } finally {
+      await context.close();
+    }
+  }
+
   // ─── Helpers ────────────────────────────────────────────────────────────────
+
+  /**
+   * Match `animations: 'disabled'` from the PNG path, which page.pdf() has no
+   * option for: finite animations jump to their end state, infinite ones are
+   * cancelled back to their initial state.
+   */
+  async _freeze_animations(frame) {
+    await frame.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        const timing = animation.effect?.getComputedTiming?.();
+
+        if (timing && Number.isFinite(timing.endTime)) {
+          animation.finish();
+        } else {
+          animation.cancel();
+        }
+      }
+    });
+  }
 
   /**
    * Wait for document.fonts.ready, bounded by font_timeout_ms so a stuck

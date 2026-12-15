@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises';
+import { readFile, readdir, stat } from 'fs/promises';
 import { createReadStream } from 'fs';
 import { pipeline } from 'stream/promises';
 import { spawn } from 'child_process';
@@ -12,13 +12,13 @@ import { format_bytes } from '../../shared/utils.js';
 
 const BOOLEANS = [
   'json', 'quiet', 'verbose', 'stdin', 'offline', 'strict-assets',
-  'keep-frames', 'watch', 'open', 'dry-run', 'help',
+  'keep-frames', 'watch', 'open', 'dry-run', 'help', 'previews',
 ];
 const ALIASES = { t: 'template', f: 'format', o: 'out', h: 'help' };
 
 const HELP = `Usage: eavexa render [options]
 
-Render a single template to an image or video.
+Render a single template to an image, a video, or a multi-page PDF.
 
 Source (exactly one):
   -t, --template <name>       Template from the registry
@@ -33,6 +33,11 @@ Options:
       --vars-file <path>        JSON file of variables
       --video-duration <sec>    Enables video mode
       --fps <n>  --crf <n>  --preset <name>  --keep-frames
+      --slides <path>           PDF mode: one page per slide. A JSON array of
+                                vars objects, or a folder of *.json files (one
+                                slide each, in natural filename order)
+      --title <text>            PDF document title (default: output file name)
+      --previews                PDF mode: also save a PNG of every page
   -o, --out <path|->           Output path, or "-" for stdout
       --offline                 Block all external network requests
       --strict-assets           Fail the render if any asset fails to load
@@ -51,6 +56,7 @@ Examples:
   eavexa render --file ./my.html --format story -o ./out.png
   cat my.html | eavexa render --stdin --format story -o - > out.png
   eavexa render -t promo --video-duration 8 --fps 30 -o ./promo.mp4
+  eavexa render -t example-carousel --slides ./slides.json -o ./carousel.pdf
   eavexa render -t promo --video-duration 30 -o ./promo.mp4 \\
                 --callback-url http://localhost:5678/webhook/eavexa-done
 
@@ -213,6 +219,8 @@ async function build_request_from_flags(args) {
     format:  args.format,
     vars:    await resolve_vars(args),
     video:   build_video(args),
+    ...(args.slides !== undefined ? { slides: await load_slides(args.slides) } : {}),
+    ...build_pdf_options(args),
     output:  build_output(args),
     options: {
       offline:       !!args.offline,
@@ -276,6 +284,69 @@ async function resolve_vars(args) {
   return vars;
 }
 
+/**
+ * Read the slides for a PDF render: a JSON array of vars objects (or an
+ * object with a "slides" array), or a folder holding one JSON vars object
+ * per slide, ordered by natural filename sort (s2.json before s10.json).
+ */
+async function load_slides(slides_path) {
+  if (typeof slides_path !== 'string') {
+    throw new RenderError('INVALID_REQUEST', '--slides needs a path to a JSON file or a folder of JSON files');
+  }
+
+  let info;
+
+  try {
+    info = await stat(slides_path);
+  } catch (error) {
+    throw new RenderError('INVALID_REQUEST', `Cannot read --slides "${slides_path}": ${error.message}`);
+  }
+
+  if (info.isDirectory()) {
+    const files = (await readdir(slides_path))
+      .filter(name => name.toLowerCase().endsWith('.json'))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+
+    if (files.length === 0) {
+      throw new RenderError('INVALID_REQUEST', `--slides folder "${slides_path}" has no .json files`);
+    }
+
+    const slides = [];
+
+    for (const name of files) {
+      slides.push(await read_json_file(path.join(slides_path, name), '--slides'));
+    }
+
+    return slides;
+  }
+
+  const document = await read_json_file(slides_path, '--slides');
+  const slides = Array.isArray(document) ? document : document?.slides;
+
+  if (!Array.isArray(slides)) {
+    throw new RenderError('INVALID_REQUEST', `--slides file "${slides_path}" must hold a JSON array of slides (or { "slides": [...] })`);
+  }
+
+  return slides;
+}
+
+async function read_json_file(file_path, flag) {
+  try {
+    return JSON.parse(await readFile(file_path, 'utf-8'));
+  } catch (error) {
+    throw new RenderError('INVALID_REQUEST', `${flag} file "${file_path}" is not readable JSON: ${error.message}`);
+  }
+}
+
+function build_pdf_options(args) {
+  const pdf = {
+    ...(typeof args.title === 'string' ? { title: args.title } : {}),
+    ...(args.previews ? { previews: true } : {}),
+  };
+
+  return Object.keys(pdf).length ? { pdf } : {};
+}
+
 function build_video(args) {
   if (args['video-duration'] === undefined) return undefined;
 
@@ -329,9 +400,18 @@ async function deliver_result(result, output, raw_stdout) {
 
   output.success(summarize(result));
   output.info(`Saved to ${result.local_path}`);
+
+  if (result.previews?.length) {
+    output.info(`Saved ${result.previews.length} page previews next to it (${result.previews[0].filename}, ...)`);
+  }
 }
 
 function summarize(result) {
+  if (result.type === 'pdf') {
+    const pages = `${result.pages} page${result.pages === 1 ? '' : 's'}`;
+    return `${result.filename}  ->  ${pages}  ${result.width}x${result.height}pt  (${format_bytes(result.bytes)})`;
+  }
+
   const dims = `${result.width}x${result.height}px`;
   const extra = result.frames ? `  ${result.frames} frames  ${result.fps}fps` : '';
   return `${result.filename}  ->  ${dims}${extra}  (${format_bytes(result.bytes)})`;

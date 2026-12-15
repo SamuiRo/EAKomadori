@@ -29,6 +29,8 @@ export default class RenderJobBuilder {
       format: job.format,
       vars:   job.vars ?? {},
       video:  job.video ?? null,
+      ...(job.slides !== undefined ? { slides: job.slides } : {}),
+      ...(job.pdf !== undefined ? { pdf: job.pdf } : {}),
       output: { filename: job.output, dir: job.id },
       metadata: { job_id: job.id },
     };

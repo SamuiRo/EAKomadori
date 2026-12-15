@@ -10,6 +10,8 @@ It uses Playwright + Chromium for pixel-accurate HTML rendering. Image jobs expo
 
 - Render PNG images from HTML templates.
 - Render MP4, WebM, MOV, and MKV videos from animated HTML.
+- Render a set of slides into one multi-page vector PDF (e.g. a 1080×1350 LinkedIn
+  document carousel) in one command — no screenshots or manual stitching.
 - Support local fonts, images, SVG, CSS, and JavaScript-driven layouts.
 - Composite embedded `<video>` footage deterministically — paused and seeked per captured
   frame, looping clips shorter than the render, with no template code required.
@@ -46,6 +48,7 @@ For one-off renders or pipeline use (n8n, scripts, CI) without a `jobs.json` ent
 ```bash
 node src/cli/cli.js render -t story_pricing_pro --var TITLE="Launch week" -o ./out.png
 node src/cli/cli.js render --file ./my.html --format story -o - > out.png
+node src/cli/cli.js render -t example-carousel --slides templates/example-carousel/examples/slides.json -o ./carousel.pdf
 node src/cli/cli.js doctor
 ```
 

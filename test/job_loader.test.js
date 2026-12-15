@@ -21,7 +21,7 @@ test('rejects an image job with a non-image output extension (B10)', async () =>
 
     await assert.rejects(
       () => new JobLoader({ jobs_file }).load_jobs(),
-      /image jobs must be/,
+      /image\/PDF jobs must be/,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -38,6 +38,35 @@ test('accepts a .png image job', async () => {
 
     const jobs = await new JobLoader({ jobs_file }).load_jobs();
     assert.equal(jobs.length, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('accepts a .pdf job with slides', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eavexa-jobloader-'));
+
+  try {
+    const jobs_file = write_jobs_file(dir, [
+      { id: 'deck', template: 't.html', output: 'deck.pdf', format: 'post_portrait', slides: [{ TITLE: 'A' }] },
+    ]);
+
+    const jobs = await new JobLoader({ jobs_file }).load_jobs();
+    assert.equal(jobs.length, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('rejects a job with slides that does not output .pdf', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'eavexa-jobloader-'));
+
+  try {
+    const jobs_file = write_jobs_file(dir, [
+      { id: 'deck', template: 't.html', output: 'deck.png', format: 'post_portrait', slides: [{ TITLE: 'A' }] },
+    ]);
+
+    await assert.rejects(() => new JobLoader({ jobs_file }).load_jobs(), /has "slides", but output must be/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

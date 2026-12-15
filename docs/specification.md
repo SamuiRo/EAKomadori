@@ -503,6 +503,12 @@ job.status='running' → фази з оновленням progress
 }
 ```
 
+**PDF (2.2.0).** Запит із `slides` (або з `output.filename` на `.pdf`) повертає `type: "pdf"`,
+`mime: "application/pdf"`, `width`/`height` у пунктах (1 CSS px = 1 pt), `dpr`/`duration`/
+`fps`/`frames` = `null`, а також `pages` (кількість сторінок), `title` (назва в метаданих PDF)
+і `previews` (масив PNG-превʼю сторінок `{ page, filename, mime, width, height, bytes,
+checksum, path, local_path }`, порожній без `pdf.previews: true`). Деталі — `docs/api.md`.
+
 **`path` і `url` заповнюються одночасно** при `storage: "local"`. Споживач обирає потрібне
 у своєму workflow, а не в запиті. `url` = `null`, якщо джоб створено з CLI без сервера.
 

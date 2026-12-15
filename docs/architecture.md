@@ -129,7 +129,7 @@ src/
 | `modules/jobs/render_job_builder.js` | Convert user jobs into raw render requests (`{ source, format, vars, video, output }`) for `RenderService`. |
 | `modules/orchestrator/render_orchestrator.js` | Thin adapter: submits every raw request to `RenderService.render()`. |
 | `modules/orchestrator/render_result_reporter.js` | Print output summaries from `RenderResult` objects. |
-| `modules/renderer/image_renderer.js` | Render HTML to PNG. |
+| `modules/renderer/image_renderer.js` | Render HTML to PNG, and a set of HTML pages to one multi-page PDF (`render_pdf()`). |
 | `modules/renderer/video_renderer.js` | Render HTML to PNG frames and request encoding; reports `on_progress` per phase. |
 | `modules/renderer/ffmpeg_encoder.js` | Encode PNG frame sequences into video files. |
 | `shared/utils.js` | Logging and shared helper utilities (`save_json`, `retry`, `chunk`, `format_bytes`, …). |
@@ -154,7 +154,7 @@ data/jobs.json
        -> RenderQueue.enqueue()   (image or video lane)
        -> load HTML (registry / inline / file / url) + apply_vars()
        -> BrowserPool.with_image() / .with_video()
-            -> image_renderer.js  -> PNG buffer
+            -> image_renderer.js  -> PNG buffer, or (request.pdf) one multi-page PDF buffer
             -> video_renderer.js  -> PNG frame sequence -> FfmpegEncoder
        -> StorageAdapter.put() / .finalize()
             -> data/outputs/<job_id>/<output>  (atomic .part -> rename, checksum, .meta.json)
@@ -175,6 +175,24 @@ data/jobs.json
    `VIDEO_TAG_TIMEOUT_MS` — the counterpart to screenshotting with
    `animations: 'disabled'`. Elements marked `data-eavexa-skip` are left alone.
 7. Captures a PNG screenshot.
+
+`image_renderer.js` `render_pdf()` (requests with `slides`, or a `.pdf` output):
+
+1. Puts every slide document (vars applied per slide) into its own same-origin
+   `<iframe srcdoc>` of one print document, sized exactly to the format, with a page
+   break between iframes (`build_pdf_document()` in `src/shared/html_template.js`).
+   The isolation keeps each slide's `html`/`body`/`:root` styles and positioning
+   from colliding, so a page lays out exactly like the slide's PNG render.
+2. Primes the local `file://` origin as above (the srcdoc frames inherit it, so local
+   fonts and images resolve), emulates `screen` media, and waits for network idle.
+3. In every frame: waits for fonts, freezes `<video>`, and settles CSS animations the
+   way `animations: 'disabled'` does for screenshots.
+4. Prints with `page.pdf()`: paper sized in points equal to the format's CSS px, content
+   scaled by 4/3, so 1 CSS px = 1 pt and a 1080×1350 format gives exact 1080×1350 pt
+   pages. (Sizing the paper in px instead has Chromium round its height up to 1/100 inch,
+   leaving a strip under each slide.) Text stays vector.
+5. With `pdf.previews`, `RenderService` also renders each slide through the PNG path in
+   the same pool checkout and stores `<name>-01.png`, … next to the PDF.
 
 `video_renderer.js`:
 
@@ -299,6 +317,7 @@ Current environment-backed settings (see `.env.example`):
 | `SYNC_MAX_COST` | Frame-count threshold above which `normalize_request` marks a request `async` (default `90`). The HTTP server acts on this (auto-picks `202` vs. sync); the CLI doesn't — `eavexa render` always calls `render()` unless `--callback-url` is given, regardless of cost. |
 | `MAX_WIDTH` / `MAX_HEIGHT` | Max viewport dimensions (default `4096`). |
 | `MAX_VIDEO_DURATION` / `MAX_FPS` / `MAX_FRAMES` | Video limits enforced during request normalization. |
+| `MAX_SLIDES` | Max pages of one multi-page PDF render (`slides`), enforced during request normalization (default `100`). |
 | `OUTPUT_DIR` / `OUTPUT_DIR_ALIAS` | Where artifacts are written, and the path a remote consumer (e.g. n8n in a container) should see instead. |
 | `TEMPLATES_DIR` / `BUILTIN_TEMPLATES_DIR` | User and builtin template registry roots. |
 | `JOB_STORE_DIR` | Where async job records live, one JSON file per job under a per-day folder (default `data/jobs`). |

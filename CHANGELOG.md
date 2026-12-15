@@ -5,6 +5,34 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-15
+
+### Added
+- **Multi-page PDF output for carousels.** A render request with `slides` — one vars
+  object per page, each overlaid on the shared `vars` and validated against the template on
+  its own — produces one PDF with a page per slide, in a single command instead of
+  screenshotting slides and stitching them by hand. Pages are exactly the format size with
+  1 CSS px = 1 pt and no margins (`post_portrait` → 1080×1350 pt, the LinkedIn document
+  carousel size), and text stays vector and selectable. Uses Chromium's own print path
+  through Playwright — no new dependency. Each slide is laid out in its own isolated
+  `<iframe srcdoc>`, so a template written for one PNG slide prints unchanged, local fonts
+  and images included. A `.pdf` output filename without `slides` gives a one-page PDF.
+  - CLI: `eavexa render -t <template> --slides <file.json|folder> -o deck.pdf`, plus
+    `--title` (PDF metadata title, default the filename) and `--previews` (also save a PNG
+    of every page, `deck-01.png`, …). A folder is read as one JSON slide per file, in
+    natural filename order.
+  - HTTP: `POST /v1/render` accepts `slides` and `pdf: { title, previews }`; binary
+    responses are `application/pdf` with an `X-Render-Pages` header.
+  - `jobs.json`: jobs may output `.pdf` and carry `slides` / `pdf`.
+  - Results have `type: "pdf"`, `pages`, `title`, and `previews`.
+  - New `MAX_SLIDES` limit (default `100`).
+  - New builtin template `example-carousel` (4:5 slide, no network) with three sample
+    slides in `templates/example-carousel/examples/slides.json`.
+
+## [2.1.x]
+
+Fixes shipped across 2.1.0–2.1.2 (previously listed under Unreleased).
+
 ### Fixed
 - **CI was red on Node 18 and 20: the test suite never started.** `npm test` ran
   `node --test "test/**/*.test.js"`, but `node --test` only expands glob patterns itself

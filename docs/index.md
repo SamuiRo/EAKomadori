@@ -20,7 +20,8 @@ This documentation explains how to use, extend, and troubleshoot EAVexa.
 
 ## EAVexa 2.0 — Pipeline Integration
 
-**Released as 2.0.0, current line 2.0.x** — see [CHANGELOG.md](../CHANGELOG.md). Крок 0-5
+**Released as 2.0.0, current line 2.2.x** (2.2.0 added multi-page PDF output for
+carousels) — see [CHANGELOG.md](../CHANGELOG.md). Крок 0-5
 done (fixes, core, CLI, async jobs + webhooks, HTTP server, deployment docs), plus CI and
 versioning from Крок 6. S3/push storage drivers, `/metrics`, rate limiting, and
 `templates vendor` were deliberately skipped — not needed for a single-server deployment

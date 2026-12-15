@@ -49,6 +49,7 @@ export const MAX_HEIGHT         = Number(process.env.MAX_HEIGHT ?? 4096);
 export const MAX_VIDEO_DURATION = Number(process.env.MAX_VIDEO_DURATION ?? 60);
 export const MAX_FPS            = Number(process.env.MAX_FPS ?? 60);
 export const MAX_FRAMES         = Number(process.env.MAX_FRAMES ?? 3600);
+export const MAX_SLIDES         = Number(process.env.MAX_SLIDES ?? 100);
 
 export const RENDER_TIMEOUT_MS = Number(process.env.RENDER_TIMEOUT_MS ?? 60000);
 export const SYNC_MAX_COST     = Number(process.env.SYNC_MAX_COST ?? 90);

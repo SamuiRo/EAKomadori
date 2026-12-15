@@ -1,0 +1,24 @@
+{
+  "name": "example-carousel",
+  "title": "Example — document carousel slide",
+  "description": "One 4:5 slide of a LinkedIn-style document carousel. Pass one vars object per slide in \"slides\" (CLI: --slides) to get every slide as a page of one PDF. No network or local assets needed.",
+  "version": "1.0.0",
+  "entry": "template.html",
+  "kind": "image",
+  "network": "none",
+  "default_format": "post_portrait",
+  "supported_formats": ["post_portrait", "post_square"],
+  "vars": [
+    { "name": "VARIANT", "type": "string", "required": false, "default": "text",
+      "description": "cover | text | end", "example": "cover" },
+    { "name": "PAGE", "type": "string", "required": true, "example": "01" },
+    { "name": "TOTAL", "type": "string", "required": true, "example": "03" },
+    { "name": "TITLE", "type": "string", "required": true,
+      "description": "The one dominant line of the slide", "example": "Render carousels straight to PDF", "max_length": 120 },
+    { "name": "BODY", "type": "html", "required": false, "default": "",
+      "description": "Supporting text: <p> paragraphs or a <ul> list" },
+    { "name": "FOOTER", "type": "string", "required": false, "default": "eavexa",
+      "description": "Small line at the bottom of the slide" }
+  ],
+  "tags": ["example", "carousel", "pdf", "linkedin", "en"]
+}

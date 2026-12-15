@@ -13,6 +13,7 @@ import StorageAdapter from '../../src/core/storage_adapter.js';
 import FileJobStore from '../../src/core/job_store.js';
 import WebhookNotifier from '../../src/core/webhook_notifier.js';
 import { read_png_size } from '../support/png_size.js';
+import { read_pdf_info } from '../support/pdf_info.js';
 
 describe('server', () => {
   let output_dir, job_dir, builtin_dir, server, base_url;
@@ -168,6 +169,28 @@ describe('server', () => {
 
     const buf = Buffer.from(await res.arrayBuffer());
     assert.deepEqual(read_png_size(buf), { width: 50, height: 40 });
+  });
+
+  test('POST /v1/render with slides streams one multi-page PDF', async () => {
+    const res = await fetch(`${base_url}/v1/render`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: { name: 'greet' },
+        format: 'post_portrait',
+        slides: [{ TITLE: 'One' }, { TITLE: 'Two' }],
+        output: { filename: 'deck.pdf' },
+      }),
+    });
+
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'application/pdf');
+    assert.equal(res.headers.get('x-render-pages'), '2');
+    assert.match(res.headers.get('content-disposition'), /filename="deck\.pdf"/);
+
+    const info = read_pdf_info(Buffer.from(await res.arrayBuffer()));
+    assert.equal(info.pages, 2);
+    assert.deepEqual(info.media_boxes[0], [0, 0, 1080, 1350]);
   });
 
   test('sync render also persists a fetchable job record, and result.url resolves', async () => {

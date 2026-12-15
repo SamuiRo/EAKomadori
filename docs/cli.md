@@ -70,6 +70,7 @@ cat my.html | eavexa render --stdin --format story -o - > out.png
 echo '{"source":{"name":"story_faq"},"format":"story"}' | eavexa render --request - --json
 eavexa render -t promo --video-duration 8 --fps 30 -o ./promo.mp4
 eavexa render -t story_faq --file ./story_faq.html --watch --open
+eavexa render -t example-carousel --slides templates/example-carousel/examples/slides.json -o ./carousel.pdf
 ```
 
 **Source — exactly one of:**
@@ -93,6 +94,20 @@ eavexa render -t story_faq --file ./story_faq.html --watch --open
 **Video (adding `--video-duration` switches the render to video mode):**
 
 `--video-duration <sec>` `--fps <n>` `--crf <n>` `--preset <name>` `--keep-frames`
+
+**Multi-page PDF (carousels) — adding `--slides` switches the render to PDF mode:**
+
+| Flag | Meaning |
+| --- | --- |
+| `--slides <path>` | One PDF page per slide. Either a JSON file holding an array of vars objects (or `{ "slides": [...] }`), or a folder of `*.json` files, one vars object each, taken in natural filename order (`s2.json` before `s10.json`). `--var`/`--vars-file` values are shared by every slide; a slide's own entries win. |
+| `--title <text>` | PDF document title (metadata). Defaults to the output filename without `.pdf`. |
+| `--previews` | Also save a PNG of every page next to the PDF: `<name>-01.png`, `<name>-02.png`, … |
+
+`-o` must end in `.pdf` with `--slides`; a plain `-o name.pdf` without `--slides` renders a
+one-page PDF from `--var`. Each page is exactly the format size with 1 CSS px = 1 pt and no
+margins — `post_portrait` (the default of `example-carousel`) gives 1080×1350 pages for a
+LinkedIn document carousel — and text stays vector (selectable). Slides are laid out in
+isolation, exactly like their PNG renders, local fonts and images included.
 
 **Output:**
 

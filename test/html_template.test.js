@@ -5,6 +5,7 @@ import {
   apply_vars,
   inject_base_url,
   inject_font_preloads,
+  build_pdf_document,
 } from '../src/shared/html_template.js';
 
 test('escape_html escapes all five special characters (B3)', () => {
@@ -45,4 +46,14 @@ test('inject_font_preloads adds preload links before </head>', () => {
   const out  = inject_font_preloads(html, ['https://fonts.example/a.css']);
 
   assert.match(out, /<link rel="preload" href="https:\/\/fonts\.example\/a\.css"/);
+});
+
+test('build_pdf_document isolates every page in its own sized srcdoc iframe', () => {
+  const doc = build_pdf_document(['<p class="a">"one" & 1</p>', '<p>two</p>'], { width: 1080, height: 1350, title: 'T <1>' });
+
+  assert.equal((doc.match(/<iframe /g) ?? []).length, 2);
+  assert.match(doc, /srcdoc="&lt;p class=&quot;a&quot;&gt;&quot;one&quot; &amp; 1&lt;\/p&gt;"/);
+  assert.match(doc, /width: 1080px; height: 1350px;/);
+  assert.match(doc, /<title>T &lt;1&gt;<\/title>/);
+  assert.match(doc, /\.eavexa-page \+ \.eavexa-page \{ break-before: page; \}/);
 });

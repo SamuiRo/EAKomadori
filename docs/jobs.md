@@ -40,10 +40,12 @@ Jobs live in `data/jobs.json`. EAVexa reads the file, skips disabled jobs, valid
 | `vars` | object | `{}` | Values injected into `{{KEY}}` placeholders. |
 | `opts` | object | `{}` | Extra renderer options for advanced usage. |
 | `video` | object | none | Enables video rendering for this job. |
+| `slides` | array | none | Renders one multi-page PDF, a page per vars object (see PDF Jobs). |
+| `pdf` | object | none | PDF options: `title`, `previews` (see PDF Jobs). |
 
 ## Image Jobs
 
-An image job has no `video` block and must output `.png` (the only format the renderer produces).
+An image job has no `video` block and must output `.png` (or `.pdf` for a one-page PDF — see below).
 
 ```json
 {
@@ -56,6 +58,31 @@ An image job has no `video` block and must output `.png` (the only format the re
     "HEADLINE": "Spring sale",
     "CTA": "Shop now"
   }
+}
+```
+
+## PDF Jobs
+
+A job with a `slides` array renders one multi-page PDF — a page per slide, each page exactly
+the format size (1 CSS px = 1 pt, so `post_portrait` gives 1080×1350) with vector text. It
+must output `.pdf`. Each slide is the job's `vars` overlaid with that slide's own entries.
+`pdf.title` sets the PDF title (default: the output filename), and `pdf.previews: true` also
+writes `<output>-01.png`, `<output>-02.png`, … next to the PDF.
+
+```json
+{
+  "id": "launch_carousel",
+  "enabled": true,
+  "template": "template.html",
+  "output": "launch_carousel.pdf",
+  "format": "post_portrait",
+  "vars": { "TOTAL": "03" },
+  "slides": [
+    { "PAGE": "01", "TITLE": "Carousels, straight to PDF" },
+    { "PAGE": "02", "TITLE": "Every slide is a page" },
+    { "PAGE": "03", "TITLE": "No manual stitching" }
+  ],
+  "pdf": { "previews": true }
 }
 ```
 

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 import path from 'path';
-import { mkdtemp, writeFile, readFile, rm } from 'fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'fs/promises';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import { read_png_size } from '../support/png_size.js';
+import { read_pdf_info } from '../support/pdf_info.js';
 
 const exec_file = promisify(execFile);
 const CLI_PATH = fileURLToPath(new URL('../../src/cli/cli.js', import.meta.url));
@@ -170,4 +171,43 @@ test('formats --json includes the "story" preset', async () => {
 
 test('unknown command exits with code 2', async () => {
   await assert.rejects(run_cli(['not-a-real-command']), error => { assert.equal(error.code, 2); return true; });
+});
+
+test('render --slides <folder> writes one PDF page per JSON file, in natural filename order', async () => {
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-pdf-'));
+
+  try {
+    const template_path = path.join(work_dir, 'tpl.html');
+    await writeFile(template_path, '<html><body style="margin:0;background:#eee"><h1>{{TITLE}}</h1></body></html>', 'utf-8');
+
+    const slides_dir = path.join(work_dir, 'slides');
+    await mkdir(slides_dir);
+
+    for (const n of [1, 2, 10]) {
+      await writeFile(path.join(slides_dir, `s${n}.json`), JSON.stringify({ TITLE: `Slide ${n}` }), 'utf-8');
+    }
+
+    const out_path = path.join(work_dir, 'deck.pdf');
+
+    const dry = await run_cli([
+      'render', '--file', template_path, '--format', 'post_portrait', '--slides', slides_dir, '-o', out_path, '--dry-run', '--json',
+    ]);
+    const normalized = JSON.parse(dry.stdout);
+    assert.deepEqual(normalized.pdf.slides.map(slide => slide.TITLE), ['Slide 1', 'Slide 2', 'Slide 10']);
+
+    const { stdout } = await run_cli([
+      'render', '--file', template_path, '--format', 'post_portrait', '--slides', slides_dir, '--title', 'Deck', '-o', out_path, '--json',
+    ]);
+
+    const result = JSON.parse(stdout.trim());
+    assert.equal(result.type, 'pdf');
+    assert.equal(result.pages, 3);
+    assert.equal(result.title, 'Deck');
+
+    const info = read_pdf_info(await readFile(out_path));
+    assert.equal(info.pages, 3);
+    assert.deepEqual(info.media_boxes[0], [0, 0, 1080, 1350]);
+  } finally {
+    await rm(work_dir, { recursive: true, force: true });
+  }
 });

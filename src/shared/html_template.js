@@ -65,3 +65,41 @@ export function inject_font_preloads(html, font_urls) {
 
   return html.replace('</head>', `  ${tags}\n</head>`);
 }
+
+/**
+ * Build the one print document behind a multi-page PDF: every page is a
+ * finished slide document, isolated in its own same-origin `<iframe srcdoc>`
+ * sized exactly to the page, with a page break between iframes. Isolation
+ * keeps each slide's `html`/`body`/`:root` styles, absolute positioning and
+ * ids from colliding, so every PDF page lays out exactly like that slide's
+ * PNG render — and Chromium still prints the frames as vector content.
+ *
+ * @param {string[]} pages_html  One complete HTML document per page
+ * @param {Object}   opts
+ * @param {number}   opts.width   Page width in CSS px
+ * @param {number}   opts.height  Page height in CSS px
+ * @param {string}   [opts.title] Document title (becomes the PDF Title metadata)
+ * @returns {string}
+ */
+export function build_pdf_document(pages_html, { width, height, title = '' }) {
+  const frames = pages_html
+    .map((page_html, index) => `<iframe class="eavexa-page" title="page ${index + 1}" scrolling="no" srcdoc="${escape_html(page_html)}"></iframe>`)
+    .join('\n');
+
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${escape_html(title)}</title>
+<style>
+  @page { margin: 0; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  .eavexa-page { display: block; width: ${width}px; height: ${height}px; border: 0; margin: 0; padding: 0; overflow: hidden; }
+  .eavexa-page + .eavexa-page { break-before: page; }
+</style>
+</head>
+<body>
+${frames}
+</body>
+</html>`;
+}

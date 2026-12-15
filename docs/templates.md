@@ -274,6 +274,19 @@ Image jobs call `page.screenshot()` after:
 
 CSS animations are disabled for PNG screenshots so the image is captured in a stable state.
 
+## PDF (Carousel) Rendering Notes
+
+A template designed as **one slide** becomes a multi-page PDF when the render request
+carries `slides` (CLI: `--slides`), one vars object per page — see
+[cli.md](cli.md#eavexa-render) and [api.md](api.md#post-v1render). Write the template for a
+single slide exactly as for a PNG; every page is rendered in its own isolated document, so
+`html`/`body` sizing, `:root` variables and absolutely positioned layouts need no changes.
+Pages print at the format size with 1 CSS px = 1 pt, so `post_portrait` gives 1080×1350.
+Fonts, images, `<video>` freezing and animation freezing behave as for PNG output; text and
+CSS shapes stay vector, while effects Chromium cannot print as vectors (e.g. repeating
+gradients) are embedded as images. The builtin `example-carousel` template is a starting
+point, with sample slides in `templates/example-carousel/examples/slides.json`.
+
 ## Video Rendering Notes
 
 Video jobs keep animations controllable per frame. For precise videos, expose:

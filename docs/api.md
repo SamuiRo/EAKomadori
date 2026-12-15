@@ -55,6 +55,8 @@ Every response carries `X-Request-Id` (echoes an inbound one, or mints a fresh o
   "format":   "story",                                 // preset key, "1080x1920@2", or {width,height,device_scale_factor}
   "vars":     { "TITLE": "Launch week", "PRICE": "$29" },
   "video":    { "duration": 5, "fps": 30, "crf": 18 },  // omit for an image
+  "slides":   [{ "TITLE": "One" }, { "TITLE": "Two" }],  // multi-page PDF instead — see below
+  "pdf":      { "title": "Launch carousel", "previews": false },
   "output":   { "type": "binary", "filename": "promo.mp4", "dir": "campaign_42" },
   "options":  { "timeout_ms": 60000, "offline": false, "strict_assets": false },
   "callback_url":     "http://localhost:5678/webhook/eavexa-done",
@@ -72,6 +74,21 @@ and `url` sources already know. Inline `html` has none, so add `"base_dir"` next
 either a local directory (`{"html": "…", "base_dir": "/srv/assets/promo"}`) or an
 `http(s)` base URL — whenever the markup references `./images/…`, `./videos/…`, or local
 fonts. Without it those assets render blank.
+
+**Multi-page PDF (carousels)** — `slides` turns the request into one PDF with a page per
+entry: each slide is `vars` (shared by every page) overlaid with that slide's own object,
+validated against the template on its own (an error names the slide: `slides[3]: …`).
+The output filename must end in `.pdf` (default `<render_id>.pdf`); a `.pdf` filename
+without `slides` renders a one-page PDF from `vars`. Pages are exactly the format size with
+1 CSS px = 1 pt and no margins — `post_portrait` gives the 1080×1350 pages a LinkedIn
+document carousel expects — and text stays vector. Every slide is laid out in isolation,
+exactly like its PNG render (local fonts and images included). Optional `pdf`:
+`title` (PDF metadata title, default the filename without `.pdf`) and `previews: true`
+(also store a 2×-DPR PNG of every page next to the PDF, named `<name>-01.png`, …, listed in
+`result.previews`). `slides` cannot be combined with `video`; at most `MAX_SLIDES`
+(default 100) pages. PDF results have `type: "pdf"`, `mime: "application/pdf"`, `pages`,
+`title`, `previews`, and `width`/`height` in points. `POST /v1/templates/:name/render`
+takes a single vars object, so use `/v1/render` for multi-page PDFs.
 
 **Sync vs. async** — if `callback_url` or `"mode":"async"` is given, or the request is
 expensive enough (`cost.frames > SYNC_MAX_COST`, default 90 frames), the server responds
@@ -91,7 +108,7 @@ For **async** requests, `output.type` only matters once the job finishes — ins
 
 **200 (sync, `binary`)** — headers: `Content-Type`, `Content-Disposition`,
 `Content-Length`, `X-Render-Id`, `X-Render-Width`, `X-Render-Height`,
-`X-Render-Duration-Ms`, `X-Result-Path`.
+`X-Render-Duration-Ms`, `X-Result-Path`, and for PDFs `X-Render-Pages`.
 
 **202 (async):**
 

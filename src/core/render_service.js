@@ -35,6 +35,31 @@ function to_base_url(base_dir) {
 }
 
 /**
+ * @param {Object} request  Normalized request
+ * @returns {'image'|'video'|'pdf'}
+ */
+function request_type(request) {
+  if (request.video) return 'video';
+  if (request.pdf) return 'pdf';
+  return 'image';
+}
+
+/**
+ * Filename for the PNG preview of one PDF page: `<stem>-01.png`, `<stem>-02.png`, …
+ * zero-padded to the page count so previews sort in page order.
+ *
+ * @param {string} pdf_filename
+ * @param {number} index        Zero-based page index
+ * @param {number} total
+ * @returns {string}
+ */
+function preview_filename(pdf_filename, index, total) {
+  const stem  = path.basename(pdf_filename, path.extname(pdf_filename));
+  const width = Math.max(2, String(total).length);
+  return `${stem}-${String(index + 1).padStart(width, '0')}.png`;
+}
+
+/**
  * The one core render entry point behind every front-end (CLI, HTTP,
  * legacy jobs.json). See docs/specification.md §5.11.
  */
@@ -177,7 +202,7 @@ export default class RenderService {
       started_at: null,
       finished_at: null,
       template: request.template?.name ?? null,
-      type: request.video ? 'video' : 'image',
+      type: request_type(request),
       metadata: request.metadata,
       result: null,
       error: null,
@@ -241,6 +266,11 @@ export default class RenderService {
   async _execute(request, on_progress, link_id) {
     const started_at = Date.now();
     const { html, base_url } = await this._load_html(request);
+
+    if (request.pdf) {
+      return this._render_pdf(request, html, base_url, started_at, link_id);
+    }
+
     const prepared_html = apply_vars(html, request.vars);
 
     return request.video
@@ -344,6 +374,70 @@ export default class RenderService {
       duration: render_result.duration,
       fps:      render_result.fps,
       frames:   render_result.frames,
+    }, started_at, link_id);
+  }
+
+  /**
+   * Render every slide into one multi-page PDF (plus, on request, one PNG
+   * preview per page) in a single image-lane checkout.
+   */
+  async _render_pdf(request, html, base_url, started_at, link_id) {
+    const pages_html = request.pdf.slides.map(vars => apply_vars(html, vars));
+    const format     = this._viewport_format(request.format);
+    const title      = request.pdf.title ?? path.basename(request.output.filename, path.extname(request.output.filename));
+
+    const { pdf_buffer, preview_buffers } = await this.pool.with_image(async renderer => {
+      const pdf_buffer = await renderer.render_pdf(pages_html, format, { base_url, title });
+      const preview_buffers = [];
+
+      if (request.pdf.previews) {
+        for (const page_html of pages_html) {
+          preview_buffers.push(await renderer.render_html(page_html, format, { base_url }));
+        }
+      }
+
+      return { pdf_buffer, preview_buffers };
+    });
+
+    const job_id = link_id ?? request.render_id;
+
+    const stored = await this.storage.put(pdf_buffer, {
+      job_id,
+      filename: request.output.filename,
+      dir:      request.output.dir,
+    });
+
+    const previews = [];
+
+    for (const [index, buffer] of preview_buffers.entries()) {
+      const filename = preview_filename(request.output.filename, index, preview_buffers.length);
+      const preview  = await this.storage.put(buffer, { job_id, filename, dir: request.output.dir });
+
+      previews.push({
+        page:       index + 1,
+        filename,
+        mime:       'image/png',
+        width:      format.width * format.device_scale_factor,
+        height:     format.height * format.device_scale_factor,
+        bytes:      preview.bytes,
+        checksum:   preview.checksum,
+        path:       preview.path,
+        local_path: preview.local_path,
+      });
+    }
+
+    return this._build_result(request, stored, {
+      type: 'pdf',
+      mime: 'application/pdf',
+      width:  request.format.width,
+      height: request.format.height,
+      dpr:    null,
+      duration: null,
+      fps:      null,
+      frames:   null,
+      pages:    pages_html.length,
+      title,
+      previews,
     }, started_at, link_id);
   }
 

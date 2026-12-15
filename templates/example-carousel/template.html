@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --paper: #f4f1ea;
+      --ink:   #1d1d1b;
+      --soft:  #5b5850;
+      --mark:  #c2410c;
+      --pad:   96px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, 'DejaVu Serif', serif;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: var(--pad);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font: 28px/1 'Courier New', 'DejaVu Sans Mono', monospace;
+      letter-spacing: 0.08em;
+    }
+    .head .rule { flex: 1; height: 2px; background: currentColor; }
+
+    .main {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    h1 {
+      font-size: 88px;
+      line-height: 1.05;
+      font-weight: 700;
+      max-width: 880px;
+      text-wrap: balance;
+    }
+
+    .body {
+      font-size: 40px;
+      line-height: 1.4;
+      color: var(--soft);
+      max-width: 860px;
+    }
+    .body p + p { margin-top: 24px; }
+    .body ul { list-style: none; }
+    .body li { position: relative; padding-left: 56px; color: var(--ink); }
+    .body li + li { margin-top: 20px; }
+    .body li::before { content: '→'; position: absolute; left: 0; color: var(--mark); }
+
+    .foot {
+      font: 28px/1 'Courier New', 'DejaVu Sans Mono', monospace;
+      color: var(--soft);
+    }
+
+    .slide[data-variant="cover"] { background: var(--ink); color: var(--paper); }
+    .slide[data-variant="cover"] h1 { font-size: 112px; }
+    .slide[data-variant="cover"] .body,
+    .slide[data-variant="cover"] .foot { color: #bdb8ab; }
+
+    .slide[data-variant="end"] h1 { color: var(--mark); }
+  </style>
+</head>
+<body>
+  <div class="slide" data-variant="{{VARIANT}}">
+    <div class="head"><span>{{PAGE}} / {{TOTAL}}</span><span class="rule"></span></div>
+    <div class="main">
+      <h1>{{TITLE}}</h1>
+      <div class="body">{{{BODY}}}</div>
+    </div>
+    <div class="foot">{{FOOTER}}</div>
+  </div>
+</body>
+</html>

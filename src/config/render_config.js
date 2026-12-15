@@ -6,6 +6,11 @@
 export const IMAGE_OUTPUT_EXTENSIONS = ['.png'];
 
 /**
+ * Output extensions for multi-page documents (one page per slide).
+ */
+export const PDF_OUTPUT_EXTENSIONS = ['.pdf'];
+
+/**
  * Predefined output formats for social media posts and stories.
  * All dimensions are in logical CSS pixels; device_scale_factor controls DPI.
  */
