@@ -210,6 +210,7 @@ export class RenderError extends Error {
 | `ENCODE_FAILED` | 500 | 1 | FFmpeg повернув ≠ 0 |
 | `STORAGE_FAILED` | 500 | 1 | не вдалось записати артефакт |
 | `DELIVERY_FAILED` | 502 | 5 | `s3`/`push` провалились |
+| `EANYRA_FAILED` | 502 | 1 | EANyra (MCP) недоступна, відхилила токен або інструмент повернув помилку; чернетка змінилась під час рендеру (`docs/drafts.md`) |
 | `CALLBACK_FAILED` | — | 5 | webhook не доставлено після всіх спроб |
 | `RESULT_GONE` | 410 | 1 | артефакт видалено retention-ом |
 | `JOB_NOT_FOUND` | 404 | 2 | немає такого джоба |

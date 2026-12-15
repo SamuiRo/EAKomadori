@@ -31,6 +31,7 @@ Every response carries `X-Request-Id` (echoes an inbound one, or mints a fresh o
 | --- | --- | --- |
 | POST | `/v1/render` | Render (sync or async, depending on the request) |
 | POST | `/v1/templates/:name/render` | Sugar: body is just the vars object |
+| POST | `/v1/drafts/carousel` | Render a content draft's carousel (its media plan's slides) to PDF + previews; returns the media plan to save — see [drafts.md](drafts.md) |
 | GET | `/v1/jobs` | List job records, newest first |
 | GET | `/v1/jobs/:id` | Job status + progress + result |
 | GET | `/v1/jobs/:id/result` | Stream the artifact (Range/ETag-aware) |

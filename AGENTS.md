@@ -11,7 +11,7 @@
 **Name:** EAVexa  
 **Type:** CLI tool + REST API + batch runner (one core render service behind all three)  
 **Purpose:** Render HTML templates to PNG images, multi-page vector PDFs (carousels) and MP4/WebM/MOV/MKV videos, pixel-accurately and deterministically.  
-**Status:** Active (2.2.x)
+**Status:** Active (2.3.x)
 
 ---
 
@@ -102,6 +102,7 @@ import { chunk, unique, format_bytes, format_duration } from './shared/utils.js'
 | `src/core/`                 | `RenderService` (the single render entry point), queue, browser pool, job store, storage, template registry, webhook notifier |
 | `src/modules/renderer/`     | `ImageRenderer` (PNG + multi-page PDF), `VideoRenderer`, `FfmpegEncoder` |
 | `src/modules/jobs/`         | `jobs.json` loading and render-job building                           |
+| `src/modules/drafts/`       | EANyra draft → carousel: media-plan mapping, round-trip runner, MCP client |
 | `src/modules/orchestrator/` | Batch run orchestration and result reporting                          |
 | `src/cli/`                  | `eavexa` command and subcommands                                      |
 | `src/server/`               | HTTP server, router, routes, auth                                     |
@@ -145,5 +146,5 @@ environment variables, read from `.env` in local development via `dotenv`.
 - Every variable has a working default, so an empty `.env` still runs.
 - `.env.example` documents all of them; `docs/architecture.md` has the reference table.
 
-`RESULT_TOKEN_SECRET` and `EAVEXA_API_KEY` are the only genuinely secret values. In production
+`RESULT_TOKEN_SECRET`, `EAVEXA_API_KEY` and `EANYRA_MCP_TOKEN` are the only genuinely secret values. In production
 and Docker they are set as real environment variables, not committed to `.env`.

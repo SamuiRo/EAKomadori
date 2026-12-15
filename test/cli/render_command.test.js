@@ -211,3 +211,24 @@ test('render --slides <folder> writes one PDF page per JSON file, in natural fil
     await rm(work_dir, { recursive: true, force: true });
   }
 });
+
+test('draft --from-file renders the example draft and returns the media plan to save', async () => {
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-draft-'));
+
+  try {
+    const draft_path = fileURLToPath(new URL('../../templates/example-carousel/examples/draft.json', import.meta.url));
+    const out_path = path.join(work_dir, 'draft_1.pdf');
+
+    const { stdout } = await run_cli(['draft', '--from-file', draft_path, '-t', 'example-carousel', '-o', out_path, '--json']);
+    const report = JSON.parse(stdout.trim());
+
+    assert.equal(report.draft_id, 1);
+    assert.equal(report.written, false);
+    assert.equal(report.result.pages, 3);
+    assert.equal(report.document_file, out_path);
+    assert.deepEqual(report.media.map(item => item.status), ['ready', 'ready', 'ready', 'todo']);
+    assert.equal(read_pdf_info(await readFile(out_path)).pages, 3);
+  } finally {
+    await rm(work_dir, { recursive: true, force: true });
+  }
+});

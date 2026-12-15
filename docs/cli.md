@@ -213,6 +213,31 @@ deleted without touching anything. `cancel` can only interrupt a render that is 
 running in the very same OS process; against a job from a different (or already-exited)
 process it just marks the stored record `cancelled`.
 
+## `eavexa draft`
+
+Render the carousel of an EANyra content draft and attach it to the draft — every `slide`
+item of its media plan becomes a PDF page, and each slide is marked `ready` with its PNG
+preview as `file`. Full contract (slide text → template vars, what is written back):
+[drafts.md](drafts.md).
+
+```bash
+eavexa draft 21 -t starlith_carousel          # read, render, write back over EANyra's MCP
+eavexa draft 21 --no-write --json             # render only
+eavexa draft --from-file ./draft_21.json -o ./carousel.pdf --json   # no EANyra at all
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `-t, --template <name>` | Template (default `DRAFT_CAROUSEL_TEMPLATE`, `example-carousel`) |
+| `-f, --format <key>` | Format (default: the template's `default_format`) |
+| `--title <text>` | PDF title (default `draft_<id>`) |
+| `-o, --out <path.pdf>` | Write the PDF (and previews) here instead of `OUTPUT_DIR/drafts/draft_<id>/` |
+| `--no-write` | Do not update the draft |
+| `--from-file <path>` | Use a saved `draft_get` JSON instead of EANyra; never writes |
+| `--json` / `--quiet` / `--verbose` | Output mode |
+
+Needs `EANYRA_MCP_URL` and `EANYRA_MCP_TOKEN` (except with `--from-file`).
+
 ## `eavexa serve`
 
 Starts the HTTP API — `POST /v1/render`, `GET /v1/jobs/*`, etc. Full reference:

@@ -12,6 +12,8 @@ It uses Playwright + Chromium for pixel-accurate HTML rendering. Image jobs expo
 - Render MP4, WebM, MOV, and MKV videos from animated HTML.
 - Render a set of slides into one multi-page vector PDF (e.g. a 1080×1350 LinkedIn
   document carousel) in one command — no screenshots or manual stitching.
+- Render an EANyra content draft's carousel straight from its media plan and attach the
+  PDF/previews back to the draft (`eavexa draft <id>`).
 - Support local fonts, images, SVG, CSS, and JavaScript-driven layouts.
 - Composite embedded `<video>` footage deterministically — paused and seeked per captured
   frame, looping clips shorter than the render, with no template code required.
@@ -105,6 +107,7 @@ Start here:
 - [Documentation index](docs/index.md)
 - [Getting started](docs/getting_started.md)
 - [Jobs configuration](docs/jobs.md)
+- [Drafts → carousel (EANyra)](docs/drafts.md)
 - [HTML templates](docs/templates.md)
 - [HTML to video rendering](docs/video_rendering.md)
 - [Architecture](docs/architecture.md)

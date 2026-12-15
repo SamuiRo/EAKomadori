@@ -90,6 +90,15 @@ export const SHUTDOWN_GRACE_MS = Number(process.env.SHUTDOWN_GRACE_MS ?? 30000);
 export const IDEMPOTENCY_TTL_MS = Number(process.env.IDEMPOTENCY_TTL_MS ?? 600000);
 export const RESULT_TOKEN_SECRET = process.env.RESULT_TOKEN_SECRET ?? null;
 
+// ─── EANyra (draft → carousel flow) ──────────────────────────────────────────
+
+// `eavexa draft <id>` reads a draft's media plan from EANyra's MCP endpoint
+// (`npm run serve -- --mcp` in EANyra) and writes the rendered files back to it.
+export const EANYRA_MCP_URL          = process.env.EANYRA_MCP_URL ?? 'http://127.0.0.1:4450/mcp';
+export const EANYRA_MCP_TOKEN        = process.env.EANYRA_MCP_TOKEN ?? null;
+export const EANYRA_TIMEOUT_MS       = Number(process.env.EANYRA_TIMEOUT_MS ?? 15000);
+export const DRAFT_CAROUSEL_TEMPLATE = process.env.DRAFT_CAROUSEL_TEMPLATE ?? 'example-carousel';
+
 // ─── Logging ─────────────────────────────────────────────────────────────────
 
 export const LOG_FORMAT = process.env.LOG_FORMAT ?? 'pretty'; // pretty | json

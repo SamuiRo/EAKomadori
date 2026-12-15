@@ -6,6 +6,7 @@ import formats_command from './commands/formats.js';
 import doctor_command from './commands/doctor.js';
 import jobs_command from './commands/jobs.js';
 import serve_command from './commands/serve.js';
+import draft_command from './commands/draft.js';
 import { RenderError } from '../core/errors.js';
 
 const COMMANDS = {
@@ -16,14 +17,16 @@ const COMMANDS = {
   doctor: doctor_command,
   jobs: jobs_command,
   serve: serve_command,
+  draft: draft_command,
 };
 
-const HELP = `EAVexa — render HTML templates to PNG images and MP4/WebM/MOV/MKV videos.
+const HELP = `EAVexa — render HTML templates to PNG images, multi-page PDFs and MP4/WebM/MOV/MKV videos.
 
 Usage: eavexa <command> [options]
 
 Commands:
-  render      Render a single template to an image or video
+  render      Render a single template to an image, a video or a multi-page PDF
+  draft       Render an EANyra draft's carousel to PDF and attach it to the draft
   batch       Render every enabled job in data/jobs.json
   templates   list | show <name>
   formats     List available output format presets

@@ -35,6 +35,42 @@ paths:
               schema: { $ref: '#/components/schemas/AsyncAccepted' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+  /v1/drafts/carousel:
+    post:
+      summary: Render a content draft's carousel (EANyra media plan) to one PDF + PNG previews
+      description: See docs/drafts.md. Returns the media plan to save on the draft; does not write to EANyra.
+      security: [ { ApiKeyAuth: [] }, {} ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [draft]
+              properties:
+                draft:
+                  type: object
+                  properties:
+                    id: { description: 'Draft id (letters, digits, _ and - only)' }
+                    media: { type: array, items: { type: object, additionalProperties: true } }
+                template: { type: string, description: 'Default DRAFT_CAROUSEL_TEMPLATE' }
+                format: { type: string }
+                title: { type: string }
+      responses:
+        '200':
+          description: Rendered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  draft_id: { nullable: true }
+                  document_file: { type: string, description: 'Link to the PDF' }
+                  media: { type: array, items: { type: object, additionalProperties: true } }
+                  result: { type: object }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
   /v1/templates/{name}/render:
     post:
       summary: Render a template — body is just the vars object

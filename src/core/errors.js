@@ -15,6 +15,7 @@ const ERROR_TABLE = {
   ENCODE_FAILED:         { http_status: 500, exit_code: 1 },
   STORAGE_FAILED:        { http_status: 500, exit_code: 1 },
   DELIVERY_FAILED:       { http_status: 502, exit_code: 5 },
+  EANYRA_FAILED:         { http_status: 502, exit_code: 1 },
   CALLBACK_FAILED:       { http_status: null, exit_code: 5 },
   RESULT_GONE:           { http_status: 410, exit_code: 1 },
   JOB_NOT_FOUND:         { http_status: 404, exit_code: 2 },

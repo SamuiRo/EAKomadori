@@ -1,0 +1,37 @@
+{
+  "id": 1,
+  "platform": "linkedin",
+  "status": "draft",
+  "text": "Carousels, straight to PDF. One command, one file.",
+  "media": [
+    {
+      "position": 1,
+      "kind": "slide",
+      "description": "Carousels, straight to PDF\nOne command, one file, ready to upload as a LinkedIn document.",
+      "status": "todo",
+      "file": null
+    },
+    {
+      "position": 2,
+      "kind": "slide",
+      "description": "Every slide is a page\n→ Exactly 1080 × 1350, no margins\n→ Text stays vector and selectable\n→ Fonts and images load like the PNG render",
+      "status": "todo",
+      "file": null
+    },
+    {
+      "position": 3,
+      "kind": "slide",
+      "description": "{\"TITLE\": \"No manual stitching\", \"BODY\": \"<p>eavexa draft 1 -t example-carousel</p>\", \"FOOTER\": \"eavexa · drafts\"}",
+      "status": "todo",
+      "file": null
+    },
+    {
+      "position": 4,
+      "kind": "image",
+      "description": "Screenshot of the EANyra draft card with the finished carousel",
+      "status": "todo",
+      "file": null
+    }
+  ],
+  "media_summary": { "total": 4, "ready": 0, "todo": 4, "carousel": true }
+}

@@ -193,6 +193,49 @@ describe('server', () => {
     assert.deepEqual(info.media_boxes[0], [0, 0, 1080, 1350]);
   });
 
+  test('POST /v1/drafts/carousel renders the draft slides and returns the media plan to save', async () => {
+    const res = await fetch(`${base_url}/v1/drafts/carousel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        template: 'greet',
+        format: 'post_portrait',
+        draft: {
+          id: 7,
+          media: [
+            { position: 1, kind: 'slide', description: 'Hello', status: 'todo', file: null },
+            { position: 2, kind: 'image', description: 'Photo', status: 'todo', file: null },
+            { position: 3, kind: 'slide', description: 'Bye', status: 'todo', file: null },
+          ],
+        },
+      }),
+    });
+
+    assert.equal(res.status, 200);
+    const body = await res.json();
+
+    assert.equal(body.draft_id, 7);
+    assert.equal(body.result.pages, 2);
+    assert.match(body.document_file, new RegExp(`^${base_url}/v1/jobs/${body.result.render_id}/result$`));
+    assert.deepEqual(body.media.map(item => item.status), ['ready', 'todo', 'ready']);
+    assert.equal(body.media[0].file, body.result.previews[0].path);
+
+    const pdf = await fetch(body.document_file);
+    assert.equal(pdf.status, 200);
+    assert.equal(read_pdf_info(Buffer.from(await pdf.arrayBuffer())).pages, 2);
+  });
+
+  test('POST /v1/drafts/carousel without a draft -> 400 INVALID_REQUEST', async () => {
+    const res = await fetch(`${base_url}/v1/drafts/carousel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ template: 'greet' }),
+    });
+
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error.code, 'INVALID_REQUEST');
+  });
+
   test('sync render also persists a fetchable job record, and result.url resolves', async () => {
     const render_res = await fetch(`${base_url}/v1/render`, {
       method: 'POST',

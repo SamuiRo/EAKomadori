@@ -10,6 +10,7 @@ This documentation explains how to use, extend, and troubleshoot EAVexa.
 - [Deployment](deployment.md) - bare metal (systemd/NSSM/Task Scheduler/pm2) and Docker.
 - [n8n integration](n8n.md) - ready-to-import workflows for sync and async rendering.
 - [Jobs configuration](jobs.md) - every supported `data/jobs.json` field.
+- [Drafts → carousel](drafts.md) - render an EANyra draft's carousel to PDF and attach it to the draft.
 - [HTML templates](templates.md) - how to structure HTML, assets, fonts, video files, placeholders, and the `template.json` manifest.
 - [HTML to video rendering](video_rendering.md) - deterministic animation rendering, embedded `<video>` footage, and FFmpeg output.
 - [Troubleshooting](troubleshooting.md) - common failures and fixes.
@@ -20,8 +21,8 @@ This documentation explains how to use, extend, and troubleshoot EAVexa.
 
 ## EAVexa 2.0 — Pipeline Integration
 
-**Released as 2.0.0, current line 2.2.x** (2.2.0 added multi-page PDF output for
-carousels) — see [CHANGELOG.md](../CHANGELOG.md). Крок 0-5
+**Released as 2.0.0, current line 2.3.x** (2.2.0 added multi-page PDF output for
+carousels, 2.3.0 the EANyra draft → carousel flow) — see [CHANGELOG.md](../CHANGELOG.md). Крок 0-5
 done (fixes, core, CLI, async jobs + webhooks, HTTP server, deployment docs), plus CI and
 versioning from Крок 6. S3/push storage drivers, `/metrics`, rate limiting, and
 `templates vendor` were deliberately skipped — not needed for a single-server deployment

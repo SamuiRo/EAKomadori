@@ -8,6 +8,7 @@ import register_render_routes from './routes/render.js';
 import register_jobs_routes from './routes/jobs.js';
 import register_templates_routes from './routes/templates.js';
 import register_meta_routes from './routes/meta.js';
+import register_drafts_routes from './routes/drafts.js';
 import { RenderError } from '../core/errors.js';
 import { log } from '../shared/logger.js';
 import { EAVEXA_PORT, EAVEXA_HOST, SHUTDOWN_GRACE_MS } from '../config/app_config.js';
@@ -30,6 +31,7 @@ export default class EAVexaServer {
     register_jobs_routes(this.router, ctx);
     register_templates_routes(this.router, ctx);
     register_meta_routes(this.router, ctx);
+    register_drafts_routes(this.router, ctx);
 
     this.http_server = http.createServer((req, res) => this._handle(req, res));
   }

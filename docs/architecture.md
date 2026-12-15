@@ -98,6 +98,7 @@ src/
 | `cli/commands/templates.js` | `eavexa templates list\|show`. |
 | `cli/commands/formats.js` | `eavexa formats`. |
 | `cli/commands/doctor.js` | `eavexa doctor` — environment/dependency checks, exits `4` on failure. |
+| `cli/commands/draft.js` | `eavexa draft <id>` — render an EANyra draft's carousel and attach it to the draft (see `docs/drafts.md`). |
 | `cli/commands/jobs.js` | `eavexa jobs list\|show\|cancel\|prune\|stats` — inspect/manage async job records. |
 | `cli/commands/serve.js` | `eavexa serve` — starts `EAVexaServer`, wires `SIGTERM`/`SIGINT` to graceful shutdown. |
 | `server/server.js` | `EAVexaServer` — node:http wrapper: request routing, auth, graceful shutdown, ties every route module together. |
@@ -127,6 +128,9 @@ src/
 | `config/video_config.js` | Supported video output extensions. |
 | `modules/jobs/job_loader.js` | Read and validate `data/jobs.json`. |
 | `modules/jobs/render_job_builder.js` | Convert user jobs into raw render requests (`{ source, format, vars, video, output }`) for `RenderService`. |
+| `modules/drafts/draft_carousel.js` | Draft media plan ↔ render: slide text → template vars, finished render → updated media plan. No I/O. |
+| `modules/drafts/draft_carousel_runner.js` | The draft → carousel → file-on-the-draft round trip (read, render, re-check, `draft_update`). |
+| `modules/drafts/eanyra_client.js` | Minimal MCP client (Streamable HTTP over `fetch`) for EANyra's draft tools. |
 | `modules/orchestrator/render_orchestrator.js` | Thin adapter: submits every raw request to `RenderService.render()`. |
 | `modules/orchestrator/render_result_reporter.js` | Print output summaries from `RenderResult` objects. |
 | `modules/renderer/image_renderer.js` | Render HTML to PNG, and a set of HTML pages to one multi-page PDF (`render_pdf()`). |
@@ -318,6 +322,8 @@ Current environment-backed settings (see `.env.example`):
 | `MAX_WIDTH` / `MAX_HEIGHT` | Max viewport dimensions (default `4096`). |
 | `MAX_VIDEO_DURATION` / `MAX_FPS` / `MAX_FRAMES` | Video limits enforced during request normalization. |
 | `MAX_SLIDES` | Max pages of one multi-page PDF render (`slides`), enforced during request normalization (default `100`). |
+| `EANYRA_MCP_URL` / `EANYRA_MCP_TOKEN` / `EANYRA_TIMEOUT_MS` | EANyra MCP endpoint, its Bearer token (secret), and the per-request timeout, for `eavexa draft` (see `docs/drafts.md`). |
+| `DRAFT_CAROUSEL_TEMPLATE` | Template for draft carousels when none is given (default `example-carousel`). |
 | `OUTPUT_DIR` / `OUTPUT_DIR_ALIAS` | Where artifacts are written, and the path a remote consumer (e.g. n8n in a container) should see instead. |
 | `TEMPLATES_DIR` / `BUILTIN_TEMPLATES_DIR` | User and builtin template registry roots. |
 | `JOB_STORE_DIR` | Where async job records live, one JSON file per job under a per-day folder (default `data/jobs`). |

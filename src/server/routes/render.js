@@ -69,7 +69,11 @@ function build_async_body(job, queue_position) {
   };
 }
 
-async function persist_sync_job_record(service, normalized, result) {
+/**
+ * Store a `done` job record for a sync render so its `result.url` resolves.
+ * Shared with the draft carousel route.
+ */
+export async function persist_sync_job_record(service, normalized, result) {
   if (!service.job_store) return;
 
   await service.job_store.create({

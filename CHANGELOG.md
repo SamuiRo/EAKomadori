@@ -5,6 +5,30 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-15
+
+### Added
+- **EANyra draft → carousel → file on the draft.** EAVexa renders the carousel of an
+  EANyra content draft straight from its media plan: every `kind: "slide"` item becomes a
+  page of one PDF plus a PNG preview, and each slide goes back `status: "ready"` with its
+  preview as `file`. Slide text maps to template vars by a documented rule — a JSON-object
+  description is used as the vars, plain text gives `TITLE` (first line) and `BODY`
+  (lists → `<ul>`, the rest `<p>`), and `PAGE` / `TOTAL` / `VARIANT` (cover/text/end) are
+  filled in. See [docs/drafts.md](docs/drafts.md).
+  - CLI `eavexa draft <id>`: reads the draft over EANyra's MCP endpoint (`draft_get`),
+    renders, re-reads it and refuses to write if its slides changed meanwhile, then writes
+    the media plan back (`draft_update`), keeping every non-slide item. Sends the PDF as
+    `document_file` too once EANyra's `draft_update` declares that field. Published drafts
+    are rendered but never written; `--no-write` renders only; `--from-file` works from a
+    saved draft JSON with no EANyra at all.
+  - HTTP `POST /v1/drafts/carousel`: EANyra (or n8n) posts a draft and gets back the PDF
+    link (`document_file`), the RenderResult and the media plan to save.
+  - Minimal MCP client over `fetch` (Streamable HTTP, JSON or SSE replies) — no new
+    dependency.
+  - New config: `EANYRA_MCP_URL`, `EANYRA_MCP_TOKEN` (secret), `EANYRA_TIMEOUT_MS`,
+    `DRAFT_CAROUSEL_TEMPLATE`. New error code `EANYRA_FAILED` (HTTP 502, exit 1).
+  - Sample draft `templates/example-carousel/examples/draft.json`.
+
 ## [2.2.0] - 2026-12-15
 
 ### Added
