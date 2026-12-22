@@ -57,7 +57,7 @@ Every response carries `X-Request-Id` (echoes an inbound one, or mints a fresh o
   "vars":     { "TITLE": "Launch week", "PRICE": "$29" },
   "video":    { "duration": 5, "fps": 30, "crf": 18 },  // omit for an image
   "slides":   [{ "TITLE": "One" }, { "TITLE": "Two" }],  // multi-page PDF instead — see below
-  "pdf":      { "title": "Launch carousel", "previews": false },
+  "pdf":      { "title": "Launch carousel", "previews": false, "mode": "vector" },
   "output":   { "type": "binary", "filename": "promo.mp4", "dir": "campaign_42" },
   "options":  { "timeout_ms": 60000, "offline": false, "strict_assets": false },
   "callback_url":     "http://localhost:5678/webhook/eavexa-done",
@@ -86,9 +86,12 @@ document carousel expects — and text stays vector. Every slide is laid out in 
 exactly like its PNG render (local fonts and images included). Optional `pdf`:
 `title` (PDF metadata title, default the filename without `.pdf`) and `previews: true`
 (also store a 2×-DPR PNG of every page next to the PDF, named `<name>-01.png`, …, listed in
-`result.previews`). `slides` cannot be combined with `video`; at most `MAX_SLIDES`
-(default 100) pages. PDF results have `type: "pdf"`, `mime: "application/pdf"`, `pages`,
-`title`, `previews`, and `width`/`height` in points. `POST /v1/templates/:name/render`
+`result.previews`), and `mode`: `vector` (default, selectable text) or `flat` (each page one
+JPEG of its slide — no masks or patterns, so LinkedIn shows the background; see
+[templates.md](templates.md#pdf-mode-vector-or-flat)). `slides` cannot be combined with
+`video`; at most `MAX_SLIDES` (default 100) pages. PDF results have `type: "pdf"`,
+`mime: "application/pdf"`, `pages`, `pdf_mode`, `title`, `previews`, and `width`/`height` in
+points. `POST /v1/templates/:name/render`
 takes a single vars object, so use `/v1/render` for multi-page PDFs.
 
 **Sync vs. async** — if `callback_url` or `"mode":"async"` is given, or the request is

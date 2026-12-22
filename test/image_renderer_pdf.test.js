@@ -5,8 +5,24 @@ import path from 'path';
 import ImageRenderer from '../src/modules/renderer/image_renderer.js';
 import { make_test_image } from './support/test_image.js';
 import { read_pdf_info } from './support/pdf_info.js';
+import { read_png_size } from './support/png_size.js';
+import { compare_images } from './support/image_diff.js';
 
 const FORMAT = { width: 1080, height: 1350, device_scale_factor: 2 };
+
+// The kind of background LinkedIn dropped: a picture faded out with
+// mask-image, gradients and a blend mode over a dark base.
+const LAYERED = `<div style="position:absolute;inset:0;background:linear-gradient(160deg,#1c1a2e,#5b4a7a 60%,#0d0c14)"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,#8a6fb8 0 40px,#2a2340 40px 80px);
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 70%);mask-image:linear-gradient(to bottom,transparent,#000 70%);
+    mix-blend-mode:screen;opacity:.8"></div>`;
+
+/** The JPEG of every page of a flat PDF, in page order. */
+function flat_pdf_jpegs(pdf) {
+  const text = pdf.toString('latin1');
+  return [...text.matchAll(/\/Filter \/DCTDecode \/Length (\d+) >>\nstream\n/g)]
+    .map(match => pdf.subarray(match.index + match[0].length, match.index + match[0].length + Number(match[1])));
+}
 
 function slide_html(label, extra = '') {
   return `<!doctype html><html><head><style>
@@ -69,5 +85,51 @@ describe('image_renderer_pdf', () => {
 
   test('rejects an empty page list', async () => {
     await assert.rejects(renderer.render_pdf([], FORMAT), /at least one page/);
+    await assert.rejects(renderer.render_flat_pdf([], FORMAT), /at least one page/);
+  });
+
+  // ─── Flat PDF ──────────────────────────────────────────────────────────────
+
+  test('flat: one JPEG per page at the format DPR, page size in points, no masks / patterns / fonts', async () => {
+    const pages = [slide_html('One', LAYERED), slide_html('Two', LAYERED)];
+    const vector = read_pdf_info(await renderer.render_pdf(pages, FORMAT));
+    const { pdf, previews } = await renderer.render_flat_pdf(pages, FORMAT, { title: 'Flat' });
+    const flat = read_pdf_info(pdf);
+
+    // The vector PDF of this slide carries exactly what LinkedIn mishandles…
+    assert.ok(vector.soft_masks + vector.patterns + vector.shadings > 0, 'the layered slide must use masks/patterns in vector mode');
+
+    // …the flat one carries nothing but one picture per page.
+    assert.equal(flat.pages, 2);
+    assert.deepEqual(flat.media_boxes, Array(2).fill([0, 0, 1080, 1350]));
+    assert.equal(flat.images, 2);
+    assert.equal(flat.jpeg_images, 2);
+    assert.deepEqual(flat.image_sizes, Array(2).fill('2160x2700'));
+    assert.equal(flat.soft_masks, 0);
+    assert.equal(flat.patterns, 0);
+    assert.equal(flat.shadings, 0);
+    assert.equal(flat.fonts, 0);
+    assert.equal(flat.title, 'Flat');
+    assert.deepEqual(previews, [], 'no PNGs unless asked');
+  });
+
+  test('flat: each page looks like the PNG of its slide (same paint, background kept)', async () => {
+    const pages = [slide_html('Layered', LAYERED), slide_html('Plain')];
+    const { pdf, previews } = await renderer.render_flat_pdf(pages, FORMAT, { previews: true });
+    const jpegs = flat_pdf_jpegs(pdf);
+
+    assert.equal(jpegs.length, 2);
+    assert.equal(previews.length, 2);
+
+    for (const [index, preview] of previews.entries()) {
+      assert.deepEqual(read_png_size(preview), { width: 2160, height: 2700 });
+
+      const diff = await compare_images(renderer.browser,
+        { buffer: jpegs[index], mime: 'image/jpeg' },
+        { buffer: preview, mime: 'image/png' });
+
+      assert.ok(diff.mean_diff < 2, `page ${index + 1}: mean difference ${diff.mean_diff.toFixed(2)} is more than JPEG noise`);
+      assert.ok(Math.abs(diff.mean_a - diff.mean_b) < 1, `page ${index + 1}: brightness differs`);
+    }
   });
 });

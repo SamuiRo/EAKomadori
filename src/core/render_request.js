@@ -1,7 +1,7 @@
 import path from 'path';
 import { RenderError } from './errors.js';
 import { new_render_id } from './ids.js';
-import { build_render_options } from '../config/render_config.js';
+import { build_render_options, PDF_MODES, DEFAULT_PDF_MODE } from '../config/render_config.js';
 import { validate_vars } from './template_manifest.js';
 import {
   MAX_WIDTH, MAX_HEIGHT, MAX_VIDEO_DURATION, MAX_FPS, MAX_FRAMES, MAX_SLIDES,
@@ -258,9 +258,15 @@ function normalize_pdf(raw, manifest) {
   });
 
   const raw_pdf = raw.pdf ?? {};
+  const mode = raw_pdf.mode ?? DEFAULT_PDF_MODE;
+
+  if (!PDF_MODES.includes(mode)) {
+    throw new RenderError('INVALID_REQUEST', `Unknown pdf.mode "${mode}". Supported: ${PDF_MODES.join(', ')}`, { mode });
+  }
 
   return {
     slides,
+    mode,
     title:    typeof raw_pdf.title === 'string' ? raw_pdf.title : null,
     previews: raw_pdf.previews === true,
   };

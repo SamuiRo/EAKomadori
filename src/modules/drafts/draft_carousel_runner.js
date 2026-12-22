@@ -38,7 +38,7 @@ export default class DraftCarouselRunner {
    * files to it.
    *
    * @param {number|string} draft_id
-   * @param {Object} opts  `{ template, format, title, out_dir, output, write = true }`
+   * @param {Object} opts  `{ template, format, title, pdf_mode, out_dir, output, write = true }`
    * @returns {Promise<Object>} `{ draft_id, result, media, document_file, written, skipped_reason }`
    */
   async run(draft_id, { write = true, ...render_opts } = {}) {
@@ -91,7 +91,7 @@ export default class DraftCarouselRunner {
    * the caller chose that folder to read the files from. An explicit
    * `opts.output` (CLI `-o`) wins over the default folder.
    *
-   * @param {Object} opts  `{ template, format, title, out_dir, output, origin }`
+   * @param {Object} opts  `{ template, format, title, pdf_mode, out_dir, output, origin }`
    */
   async run_draft(draft, opts = {}) {
     const out_dir = opts.out_dir ?? (opts.output ? null : this.out_dir);

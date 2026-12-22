@@ -387,6 +387,12 @@ export default class RenderService {
     const title      = request.pdf.title ?? path.basename(request.output.filename, path.extname(request.output.filename));
 
     const { pdf_buffer, preview_buffers } = await this.pool.with_image(async renderer => {
+      // Flat: one JPEG per page, previews taken from the same paint
+      if (request.pdf.mode === 'flat') {
+        const flat = await renderer.render_flat_pdf(pages_html, format, { base_url, title, previews: request.pdf.previews });
+        return { pdf_buffer: flat.pdf, preview_buffers: flat.previews };
+      }
+
       const pdf_buffer = await renderer.render_pdf(pages_html, format, { base_url, title });
       const preview_buffers = [];
 
@@ -436,6 +442,7 @@ export default class RenderService {
       fps:      null,
       frames:   null,
       pages:    pages_html.length,
+      pdf_mode: request.pdf.mode,
       title,
       previews,
     }, started_at, link_id);

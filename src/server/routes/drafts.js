@@ -12,6 +12,7 @@ import { DRAFT_CAROUSEL_TEMPLATE } from '../../config/app_config.js';
  * the media plan to save back on the draft. Meant for EANyra (or any caller
  * holding a draft) — EAVexa does not write to EANyra from here. "out_dir"
  * (else DRAFT_OUTPUT_DIR) puts the files into that folder instead of OUTPUT_DIR.
+ * The PDF is flat (one picture per page, for LinkedIn) unless "pdf_mode": "vector".
  * See docs/drafts.md.
  */
 export default function register_drafts_routes(router, ctx) {
@@ -36,6 +37,7 @@ async function render_draft_carousel(req, res, ctx) {
     template,
     ...(body.format ? { format: body.format } : {}),
     ...(body.title ? { title: body.title } : {}),
+    ...(body.pdf_mode !== undefined ? { pdf_mode: body.pdf_mode } : {}),
     ...(body.out_dir !== undefined ? { out_dir: body.out_dir } : {}),
     origin: { via: 'http', public_base_url: resolve_public_base_url(req) },
   });

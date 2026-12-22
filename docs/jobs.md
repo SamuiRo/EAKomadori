@@ -41,7 +41,7 @@ Jobs live in `data/jobs.json`. EAVexa reads the file, skips disabled jobs, valid
 | `opts` | object | `{}` | Extra renderer options for advanced usage. |
 | `video` | object | none | Enables video rendering for this job. |
 | `slides` | array | none | Renders one multi-page PDF, a page per vars object (see PDF Jobs). |
-| `pdf` | object | none | PDF options: `title`, `previews` (see PDF Jobs). |
+| `pdf` | object | none | PDF options: `title`, `previews`, `mode` (`vector` / `flat`; see PDF Jobs). |
 
 ## Image Jobs
 
@@ -67,7 +67,9 @@ A job with a `slides` array renders one multi-page PDF — a page per slide, eac
 the format size (1 CSS px = 1 pt, so `post_portrait` gives 1080×1350) with vector text. It
 must output `.pdf`. Each slide is the job's `vars` overlaid with that slide's own entries.
 `pdf.title` sets the PDF title (default: the output filename), and `pdf.previews: true` also
-writes `<output>-01.png`, `<output>-02.png`, … next to the PDF.
+writes `<output>-01.png`, `<output>-02.png`, … next to the PDF. `pdf.mode: "flat"` makes
+every page one picture of its slide — use it for PDFs going to LinkedIn (see
+[templates.md](templates.md#pdf-mode-vector-or-flat)).
 
 ```json
 {

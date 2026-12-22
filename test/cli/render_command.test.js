@@ -207,6 +207,18 @@ test('render --slides <folder> writes one PDF page per JSON file, in natural fil
     const info = read_pdf_info(await readFile(out_path));
     assert.equal(info.pages, 3);
     assert.deepEqual(info.media_boxes[0], [0, 0, 1080, 1350]);
+    assert.equal(result.pdf_mode, 'vector');
+
+    const flat_path = path.join(work_dir, 'deck_flat.pdf');
+    const flat = JSON.parse((await run_cli([
+      'render', '--file', template_path, '--format', 'post_portrait', '--slides', slides_dir, '--pdf-mode', 'flat', '-o', flat_path, '--json',
+    ])).stdout.trim());
+    const flat_info = read_pdf_info(await readFile(flat_path));
+
+    assert.equal(flat.pdf_mode, 'flat');
+    assert.equal(flat_info.pages, 3);
+    assert.equal(flat_info.jpeg_images, 3);
+    assert.equal(flat_info.fonts, 0);
   } finally {
     await rm(work_dir, { recursive: true, force: true });
   }
@@ -227,7 +239,12 @@ test('draft --from-file renders the example draft and returns the media plan to 
     assert.equal(report.result.pages, 3);
     assert.equal(report.document_file, out_path);
     assert.deepEqual(report.media.map(item => item.status), ['ready', 'ready', 'ready', 'todo']);
-    assert.equal(read_pdf_info(await readFile(out_path)).pages, 3);
+    assert.equal(report.result.pdf_mode, 'flat');
+
+    const info = read_pdf_info(await readFile(out_path));
+    assert.equal(info.pages, 3);
+    assert.equal(info.jpeg_images, 3);
+    assert.equal(info.soft_masks + info.patterns + info.fonts, 0);
   } finally {
     await rm(work_dir, { recursive: true, force: true });
   }
@@ -249,6 +266,13 @@ test('draft --out-dir writes the PDF and previews into that folder and puts thei
       ['01', '02', '03'].map(n => path.join(media_dir, `draft_1-${n}.png`)),
     );
     assert.equal(read_pdf_info(await readFile(report.document_file)).pages, 3);
+
+    const vector = JSON.parse((await run_cli([
+      'draft', '--from-file', draft_path, '-t', 'example-carousel', '--out-dir', media_dir, '--pdf-mode', 'vector', '--json',
+    ])).stdout.trim());
+    assert.equal(vector.result.pdf_mode, 'vector');
+    assert.ok(read_pdf_info(await readFile(vector.document_file)).fonts > 0);
+
     const last = report.result.previews[2];
     assert.deepEqual(read_png_size(await readFile(path.join(media_dir, 'draft_1-03.png'))), { width: last.width, height: last.height });
   } finally {

@@ -24,6 +24,8 @@ Options:
   -t, --template <name>   Template (default: DRAFT_CAROUSEL_TEMPLATE, now "${DRAFT_CAROUSEL_TEMPLATE}")
   -f, --format <key>      Format (default: the template's default_format)
       --title <text>      PDF title (default: draft_<id>)
+      --pdf-mode <mode>   flat (default: one picture per page — what LinkedIn
+                          shows correctly) or vector (selectable text)
       --out-dir <dir>     Write the PDF and previews into this folder (e.g.
                           EANyra's media folder); default DRAFT_OUTPUT_DIR,
                           now ${DRAFT_OUTPUT_DIR ?? 'unset -> OUTPUT_DIR/drafts/draft_<id>/'}
@@ -101,6 +103,11 @@ function build_render_options(args) {
   if (typeof args.format === 'string') opts.format = args.format;
   if (typeof args.title === 'string') opts.title = args.title;
 
+  if (args['pdf-mode'] !== undefined) {
+    if (typeof args['pdf-mode'] !== 'string') throw new RenderError('INVALID_REQUEST', '--pdf-mode needs flat or vector');
+    opts.pdf_mode = args['pdf-mode'];
+  }
+
   if (args['out-dir'] !== undefined) {
     if (args.out !== undefined) {
       throw new RenderError('INVALID_REQUEST', 'Use either --out (one PDF path) or --out-dir (a folder), not both');
@@ -145,7 +152,7 @@ function deliver_report(report, output) {
     return;
   }
 
-  output.success(`${result.filename}  ->  ${result.pages} pages  ${result.width}x${result.height}pt  (${format_bytes(result.bytes)})`);
+  output.success(`${result.filename}  ->  ${result.pages} pages (${result.pdf_mode})  ${result.width}x${result.height}pt  (${format_bytes(result.bytes)})`);
   output.info(`PDF: ${result.local_path}`);
   output.info(`Previews: ${result.previews.length} PNG next to it (${result.previews[0]?.filename ?? '-'}, ...)`);
 

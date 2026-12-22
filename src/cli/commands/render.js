@@ -38,6 +38,8 @@ Options:
                                 slide each, in natural filename order)
       --title <text>            PDF document title (default: output file name)
       --previews                PDF mode: also save a PNG of every page
+      --pdf-mode <vector|flat>  PDF mode: vector (default; selectable text) or
+                                flat (one picture per page; for LinkedIn)
   -o, --out <path|->           Output path, or "-" for stdout
       --offline                 Block all external network requests
       --strict-assets           Fail the render if any asset fails to load
@@ -342,6 +344,7 @@ function build_pdf_options(args) {
   const pdf = {
     ...(typeof args.title === 'string' ? { title: args.title } : {}),
     ...(args.previews ? { previews: true } : {}),
+    ...(args['pdf-mode'] !== undefined ? { mode: args['pdf-mode'] } : {}),
   };
 
   return Object.keys(pdf).length ? { pdf } : {};
@@ -409,7 +412,7 @@ async function deliver_result(result, output, raw_stdout) {
 function summarize(result) {
   if (result.type === 'pdf') {
     const pages = `${result.pages} page${result.pages === 1 ? '' : 's'}`;
-    return `${result.filename}  ->  ${pages}  ${result.width}x${result.height}pt  (${format_bytes(result.bytes)})`;
+    return `${result.filename}  ->  ${pages} (${result.pdf_mode})  ${result.width}x${result.height}pt  (${format_bytes(result.bytes)})`;
   }
 
   const dims = `${result.width}x${result.height}px`;

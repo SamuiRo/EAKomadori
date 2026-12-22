@@ -11,6 +11,21 @@ export const IMAGE_OUTPUT_EXTENSIONS = ['.png'];
 export const PDF_OUTPUT_EXTENSIONS = ['.pdf'];
 
 /**
+ * How a PDF is built: `vector` prints through Chromium (selectable text, small
+ * files, but soft masks / blend modes / patterns that some converters drop —
+ * LinkedIn renders such pages without their background); `flat` makes every
+ * page one JPEG of its slide (looks exactly like the PNG everywhere, text not
+ * selectable). See docs/templates.md → "PDF mode".
+ */
+export const PDF_MODES = ['vector', 'flat'];
+export const DEFAULT_PDF_MODE = 'vector';
+
+/**
+ * JPEG quality of flat PDF pages (the LinkedIn workaround that worked used 92).
+ */
+export const FLAT_PDF_JPEG_QUALITY = 92;
+
+/**
  * Predefined output formats for social media posts and stories.
  * All dimensions are in logical CSS pixels; device_scale_factor controls DPI.
  */

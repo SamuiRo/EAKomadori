@@ -10,8 +10,9 @@ It uses Playwright + Chromium for pixel-accurate HTML rendering. Image jobs expo
 
 - Render PNG images from HTML templates.
 - Render MP4, WebM, MOV, and MKV videos from animated HTML.
-- Render a set of slides into one multi-page vector PDF (e.g. a 1080×1350 LinkedIn
-  document carousel) in one command — no screenshots or manual stitching.
+- Render a set of slides into one multi-page PDF (e.g. a 1080×1350 LinkedIn document
+  carousel) in one command — vector with selectable text, or flat (one picture per page)
+  for LinkedIn, which drops masked backgrounds of vector PDFs.
 - Render an EANyra content draft's carousel straight from its media plan and attach the
   PDF/previews back to the draft (`eavexa draft <id>`).
 - Support local fonts, images, SVG, CSS, and JavaScript-driven layouts.

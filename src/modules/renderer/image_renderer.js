@@ -1,5 +1,6 @@
 import { chromium }          from 'playwright';
-import { build_render_options } from '../../config/render_config.js';
+import ImagePdfWriter         from './image_pdf_writer.js';
+import { build_render_options, FLAT_PDF_JPEG_QUALITY } from '../../config/render_config.js';
 import { CHROME_PATH, NETWORK_TIMEOUT_MS, FONT_TIMEOUT_MS, VIDEO_TAG_TIMEOUT_MS } from '../../config/app_config.js';
 import { build_launch_args, resolve_executable_path, prime_local_file_origin } from '../../shared/chromium.js';
 import { inject_base_url, inject_font_preloads, build_pdf_document } from '../../shared/html_template.js';
@@ -13,7 +14,8 @@ const PDF_POINTS_PER_PX = 4 / 3;
 
 /**
  * Renders HTML templates to pixel-perfect PNG images, and sets of them to
- * multi-page vector PDFs, using Playwright + Chromium.
+ * multi-page PDFs — vector (Chromium's print path) or flat (one picture per
+ * page) — using Playwright + Chromium.
  *
  * Usage:
  *   const renderer = new ImageRenderer();
@@ -74,54 +76,52 @@ export default class ImageRenderer {
    * @returns {Promise<Buffer>}  Raw PNG bytes
    */
   async render_html(html, format, opts = {}) {
-    if (!this.browser) throw new Error('Call connect() before render_html()');
+    const [png] = await this._capture(html, format, opts, [{ type: 'png' }]);
+    return png;
+  }
 
-    const { viewport, device_scale_factor, clip } = build_render_options(format);
+  /**
+   * Render slides into a flat PDF: each page is one JPEG screenshot of its
+   * slide (at the format's device_scale_factor), drawn over the whole page —
+   * no masks, blend modes or vector text, so converters that mishandle
+   * transparency (LinkedIn) show the slide exactly as the PNG. The page size
+   * in points equals the format's CSS size, as with render_pdf().
+   *
+   * @param {string[]}      pages_html  One full HTML document per page, vars already applied
+   * @param {string|Object} format      Format key or { width, height, device_scale_factor }
+   * @param {Object}        [opts]
+   * @param {string}        [opts.base_url]      Base URL for resolving relative assets
+   * @param {string}        [opts.title]         PDF document title
+   * @param {boolean}       [opts.previews]      Also return a PNG of every page (same paint)
+   * @param {number}        [opts.jpeg_quality]  0–100, default FLAT_PDF_JPEG_QUALITY
+   * @returns {Promise<{ pdf: Buffer, previews: Buffer[] }>}
+   */
+  async render_flat_pdf(pages_html, format, opts = {}) {
+    if (!pages_html.length) throw new Error('render_flat_pdf() needs at least one page');
 
-    // Each render gets a fresh context with the correct viewport + DPR
-    const context = await this.browser.newContext({
-      viewport,
-      deviceScaleFactor: device_scale_factor,
+    const quality = opts.jpeg_quality ?? FLAT_PDF_JPEG_QUALITY;
+    const shots = [
+      { type: 'jpeg', quality },
+      ...(opts.previews ? [{ type: 'png' }] : []),
+    ];
+
+    const jpegs = [];
+    const previews = [];
+
+    for (const page_html of pages_html) {
+      const [jpeg, png] = await this._capture(page_html, format, opts, shots);
+      jpegs.push(jpeg);
+      if (png) previews.push(png);
+    }
+
+    const { viewport } = build_render_options(format);
+    const pdf = new ImagePdfWriter().build(jpegs, {
+      width:  viewport.width,
+      height: viewport.height,
+      title:  opts.title ?? '',
     });
 
-    const page = await context.newPage();
-    page.setDefaultTimeout(this.network_timeout_ms);
-
-    try {
-      // base_url makes relative paths (fonts, images) resolve via <base href>
-      let prepared_html = opts.base_url ? inject_base_url(html, opts.base_url) : html;
-
-      prepared_html = opts.font_urls?.length
-        ? inject_font_preloads(prepared_html, opts.font_urls)
-        : prepared_html;
-
-      await prime_local_file_origin(page, opts.base_url);
-
-      await page.setContent(prepared_html, {
-        waitUntil: 'networkidle',
-        timeout:   this.network_timeout_ms,
-      });
-
-      await this._wait_for_fonts(page);
-      await this._prepare_videos(page);
-
-      // Extra settle time for CSS transitions / late paints
-      if (this.settle_ms > 0) {
-        await page.waitForTimeout(this.settle_ms);
-      }
-
-      const screenshot = await page.screenshot({
-        type:    'png',
-        clip,
-        animations: 'disabled',   // freeze CSS animations at t=0
-        omitBackground: false,
-      });
-
-      return screenshot;
-
-    } finally {
-      await context.close();
-    }
+    return { pdf, previews };
   }
 
   /**
@@ -198,6 +198,67 @@ export default class ImageRenderer {
   }
 
   // ─── Helpers ────────────────────────────────────────────────────────────────
+
+  /**
+   * Load one HTML document at the format's viewport + DPR, wait for fonts,
+   * videos and a settle delay, then take one screenshot per entry of `shots`
+   * (`{ type: 'png' }` or `{ type: 'jpeg', quality }`) of the same paint.
+   */
+  async _capture(html, format, opts, shots) {
+    if (!this.browser) throw new Error('Call connect() before rendering');
+
+    const { viewport, device_scale_factor, clip } = build_render_options(format);
+
+    // Each render gets a fresh context with the correct viewport + DPR
+    const context = await this.browser.newContext({
+      viewport,
+      deviceScaleFactor: device_scale_factor,
+    });
+
+    const page = await context.newPage();
+    page.setDefaultTimeout(this.network_timeout_ms);
+
+    try {
+      // base_url makes relative paths (fonts, images) resolve via <base href>
+      let prepared_html = opts.base_url ? inject_base_url(html, opts.base_url) : html;
+
+      prepared_html = opts.font_urls?.length
+        ? inject_font_preloads(prepared_html, opts.font_urls)
+        : prepared_html;
+
+      await prime_local_file_origin(page, opts.base_url);
+
+      await page.setContent(prepared_html, {
+        waitUntil: 'networkidle',
+        timeout:   this.network_timeout_ms,
+      });
+
+      await this._wait_for_fonts(page);
+      await this._prepare_videos(page);
+
+      // Extra settle time for CSS transitions / late paints
+      if (this.settle_ms > 0) {
+        await page.waitForTimeout(this.settle_ms);
+      }
+
+      const buffers = [];
+
+      for (const shot of shots) {
+        buffers.push(await page.screenshot({
+          ...shot,
+          clip,
+          animations: 'disabled',   // freeze CSS animations at t=0
+          omitBackground: false,
+        }));
+      }
+
+      return buffers;
+
+    } finally {
+      await context.close();
+    }
+  }
+
 
   /**
    * Match `animations: 'disabled'` from the PNG path, which page.pdf() has no

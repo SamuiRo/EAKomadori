@@ -222,7 +222,32 @@ describe('server', () => {
 
     const pdf = await fetch(body.document_file);
     assert.equal(pdf.status, 200);
-    assert.equal(read_pdf_info(Buffer.from(await pdf.arrayBuffer())).pages, 2);
+
+    // Draft carousels are flat by default — one picture per page, for LinkedIn
+    const info = read_pdf_info(Buffer.from(await pdf.arrayBuffer()));
+    assert.equal(body.result.pdf_mode, 'flat');
+    assert.equal(info.pages, 2);
+    assert.equal(info.jpeg_images, 2);
+    assert.equal(info.soft_masks + info.patterns + info.fonts, 0);
+  });
+
+  test('POST /v1/drafts/carousel with pdf_mode "vector" keeps vector text; an unknown mode is a 400', async () => {
+    const draft = { id: 10, media: [{ position: 1, kind: 'slide', description: 'Vector', status: 'todo', file: null }] };
+    const post = body => fetch(`${base_url}/v1/drafts/carousel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ template: 'greet', format: 'post_portrait', draft, ...body }),
+    });
+
+    const res = await post({ pdf_mode: 'vector' });
+    assert.equal(res.status, 200);
+    const { result } = await res.json();
+    assert.equal(result.pdf_mode, 'vector');
+    assert.ok(read_pdf_info(await readFile(result.local_path)).fonts > 0);
+
+    const bad = await post({ pdf_mode: 'jpeg' });
+    assert.equal(bad.status, 400);
+    assert.equal((await bad.json()).error.code, 'INVALID_REQUEST');
   });
 
   test('POST /v1/drafts/carousel with out_dir writes the files there and returns their paths', async () => {

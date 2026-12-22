@@ -5,6 +5,29 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-23
+
+### Fixed
+- **Carousel PDFs lost their background in LinkedIn.** LinkedIn's document converter showed
+  the `starlith_panorama` cover almost black: Chromium prints `mask-image`, layered
+  gradients and blend modes as soft masks (`/SMask`), blend modes, shadings and patterns,
+  and LinkedIn drops part of them. Draft carousels are now **flat** PDFs (see below), the
+  same structure as the hand-made PDF that LinkedIn showed correctly.
+
+### Added
+- **Flat PDF mode** — `pdf.mode: "flat"` (CLI `--pdf-mode flat`, `jobs.json` `pdf.mode`):
+  every page is one JPEG of its slide (quality 92, at the format's DPR — 2160×2700 px on a
+  1080×1350 pt page for `post_portrait`), embedded as-is, with no masks, patterns, shadings
+  or fonts. The JPEG and the page's PNG preview come from the same paint, so the page looks
+  exactly like the PNG. Written by a small built-in PDF writer — no new dependency. Text
+  in a flat PDF is not selectable. `vector` stays the default for `render`, `/v1/render`
+  and `jobs.json`. Results carry `pdf_mode`. See
+  [docs/templates.md](docs/templates.md#pdf-mode-vector-or-flat).
+
+### Changed
+- `eavexa draft` and `POST /v1/drafts/carousel` make **flat** PDFs by default, since they
+  go to LinkedIn; `--pdf-mode vector` / `"pdf_mode": "vector"` keeps the vector PDF.
+
 ## [2.4.0] - 2026-12-15
 
 ### Added

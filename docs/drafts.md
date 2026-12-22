@@ -8,8 +8,11 @@ A draft's **media plan** (`draft_get().media`) is an ordered list of
 `{ position, kind, description, status, file }`. Every item with `kind: "slide"` is one
 carousel page; its `description` is the text on the slide. EAVexa renders all slides of a
 draft into **one PDF** (1080×1350 pt with `post_portrait`, see
-[api.md](api.md#post-v1render)) plus **one PNG preview per page**, then marks each slide
-`status: "ready"` with its preview as `file`. Other media items (images, screenshots,
+[api.md](api.md#post-v1render)) plus **one PNG preview per page**. The PDF is **flat** —
+each page one picture of its slide — because these PDFs go to LinkedIn, which drops the
+masked/gradient backgrounds of a vector PDF; pass `--pdf-mode vector` / `"pdf_mode":
+"vector"` for selectable text (see [templates.md](templates.md#pdf-mode-vector-or-flat)).
+Each slide is then marked `status: "ready"` with its preview as `file`. Other media items (images, screenshots,
 videos) are left as they are.
 
 There are two ways in — pick by who drives the flow:
@@ -83,6 +86,7 @@ For EANyra (or n8n) to call with a draft it already holds:
   "template": "starlith_carousel",   // default DRAFT_CAROUSEL_TEMPLATE
   "format":   "post_portrait",       // default: the template's default_format
   "title":    "What SKILL.md is for", // PDF title, default draft_<id>
+  "pdf_mode": "flat",                 // default; "vector" for selectable text
   "out_dir":  "/srv/eanyra/media"     // optional absolute folder, see below
 }
 // 200

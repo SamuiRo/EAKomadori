@@ -102,11 +102,12 @@ eavexa render -t example-carousel --slides templates/example-carousel/examples/s
 | `--slides <path>` | One PDF page per slide. Either a JSON file holding an array of vars objects (or `{ "slides": [...] }`), or a folder of `*.json` files, one vars object each, taken in natural filename order (`s2.json` before `s10.json`). `--var`/`--vars-file` values are shared by every slide; a slide's own entries win. |
 | `--title <text>` | PDF document title (metadata). Defaults to the output filename without `.pdf`. |
 | `--previews` | Also save a PNG of every page next to the PDF: `<name>-01.png`, `<name>-02.png`, … |
+| `--pdf-mode <vector\|flat>` | `vector` (default): selectable text. `flat`: every page one picture of its slide — use it for LinkedIn and any slide with masks or blend modes ([templates.md](templates.md#pdf-mode-vector-or-flat)). |
 
 `-o` must end in `.pdf` with `--slides`; a plain `-o name.pdf` without `--slides` renders a
 one-page PDF from `--var`. Each page is exactly the format size with 1 CSS px = 1 pt and no
 margins — `post_portrait` (the default of `example-carousel`) gives 1080×1350 pages for a
-LinkedIn document carousel — and text stays vector (selectable). Slides are laid out in
+LinkedIn document carousel — and text stays vector (selectable), unless `--pdf-mode flat`. Slides are laid out in
 isolation, exactly like their PNG renders, local fonts and images included.
 
 **Output:**
@@ -232,6 +233,7 @@ eavexa draft 21 --out-dir /srv/eanyra/media   # files straight into EANyra's med
 | `-t, --template <name>` | Template (default `DRAFT_CAROUSEL_TEMPLATE`, `example-carousel`) |
 | `-f, --format <key>` | Format (default: the template's `default_format`) |
 | `--title <text>` | PDF title (default `draft_<id>`) |
+| `--pdf-mode <flat\|vector>` | `flat` (default): one picture per page, what LinkedIn shows correctly. `vector`: selectable text |
 | `--out-dir <dir>` | Write the PDF and previews into this folder (default `DRAFT_OUTPUT_DIR`, else `OUTPUT_DIR/drafts/draft_<id>/`) — see [drafts.md](drafts.md#output-folder) |
 | `-o, --out <path.pdf>` | Write the PDF to this exact path (previews next to it); not with `--out-dir` |
 | `--no-write` | Do not update the draft |

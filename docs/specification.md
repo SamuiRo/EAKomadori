@@ -506,7 +506,8 @@ job.status='running' → фази з оновленням progress
 
 **PDF (2.2.0).** Запит із `slides` (або з `output.filename` на `.pdf`) повертає `type: "pdf"`,
 `mime: "application/pdf"`, `width`/`height` у пунктах (1 CSS px = 1 pt), `dpr`/`duration`/
-`fps`/`frames` = `null`, а також `pages` (кількість сторінок), `title` (назва в метаданих PDF)
+`fps`/`frames` = `null`, а також `pages` (кількість сторінок), `pdf_mode` (`vector` або
+`flat`, з 2.5.0), `title` (назва в метаданих PDF)
 і `previews` (масив PNG-превʼю сторінок `{ page, filename, mime, width, height, bytes,
 checksum, path, local_path }`, порожній без `pdf.previews: true`). Деталі — `docs/api.md`.
 

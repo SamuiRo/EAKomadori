@@ -75,6 +75,7 @@ src/
       render_result_reporter.js
     renderer/
       image_renderer.js
+      image_pdf_writer.js
       video_renderer.js
       ffmpeg_encoder.js
   shared/
@@ -133,7 +134,8 @@ src/
 | `modules/drafts/eanyra_client.js` | Minimal MCP client (Streamable HTTP over `fetch`) for EANyra's draft tools. |
 | `modules/orchestrator/render_orchestrator.js` | Thin adapter: submits every raw request to `RenderService.render()`. |
 | `modules/orchestrator/render_result_reporter.js` | Print output summaries from `RenderResult` objects. |
-| `modules/renderer/image_renderer.js` | Render HTML to PNG, and a set of HTML pages to one multi-page PDF (`render_pdf()`). |
+| `modules/renderer/image_renderer.js` | Render HTML to PNG, and a set of HTML pages to one multi-page PDF — vector (`render_pdf()`) or flat (`render_flat_pdf()`). |
+| `modules/renderer/image_pdf_writer.js` | Write a flat PDF: one JPEG per page, embedded as-is, with no masks, patterns or fonts. No dependency. |
 | `modules/renderer/video_renderer.js` | Render HTML to PNG frames and request encoding; reports `on_progress` per phase. |
 | `modules/renderer/ffmpeg_encoder.js` | Encode PNG frame sequences into video files. |
 | `shared/utils.js` | Logging and shared helper utilities (`save_json`, `retry`, `chunk`, `format_bytes`, …). |

@@ -287,6 +287,20 @@ CSS shapes stay vector, while effects Chromium cannot print as vectors (e.g. rep
 gradients) are embedded as images. The builtin `example-carousel` template is a starting
 point, with sample slides in `templates/example-carousel/examples/slides.json`.
 
+### PDF mode: vector or flat
+
+`pdf.mode` (CLI `--pdf-mode`) picks how the pages are built:
+
+| Mode | Pages are | Use it for | Trade-off |
+| --- | --- | --- | --- |
+| `vector` (default for `render`, `/v1/render`, `jobs.json`) | Chromium's print output: vector text and shapes, effects as soft masks, blend modes, shadings and patterns | Documents people read, print, search or copy text from | Viewers that mishandle transparency can drop layers — **LinkedIn's document carousel showed a `mask-image` + gradient background almost black** |
+| `flat` (default for `eavexa draft` and `POST /v1/drafts/carousel`) | One JPEG of the slide per page (quality 92, at the format's DPR — 2160×2700 px for `post_portrait`), embedded as-is | Anything uploaded to LinkedIn or another social network; any slide with masks, blend modes or layered gradients | Text is part of the picture: not selectable or searchable; files are usually larger for text-only slides |
+
+A flat page is the same paint as the slide's PNG (the preview and the JPEG are taken from
+one render), so it looks exactly like the PNG everywhere. The PDF carries no `/SMask`,
+`/Pattern`, `/Shading` or fonts — just one image per page. When in doubt for a social
+post, use `flat`.
+
 ## Video Rendering Notes
 
 Video jobs keep animations controllable per frame. For precise videos, expose:

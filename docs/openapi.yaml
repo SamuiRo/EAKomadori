@@ -56,6 +56,7 @@ paths:
                 template: { type: string, description: 'Default DRAFT_CAROUSEL_TEMPLATE' }
                 format: { type: string }
                 title: { type: string }
+                pdf_mode: { type: string, enum: [flat, vector], default: flat, description: 'flat = one picture per page (what LinkedIn shows correctly); vector = selectable text' }
                 out_dir: { type: string, description: 'Absolute folder for the PDF and previews (default DRAFT_OUTPUT_DIR, else OUTPUT_DIR/drafts/draft_<id>/)' }
       responses:
         '200':
@@ -300,6 +301,7 @@ components:
           properties:
             title: { type: string, description: 'PDF metadata title (default: filename without .pdf)' }
             previews: { type: boolean, description: 'Also store a PNG of every page' }
+            mode: { type: string, enum: [vector, flat], default: vector, description: 'flat = one JPEG per page (no masks/patterns; for LinkedIn), text not selectable' }
         output: { type: object }
         options: { type: object }
         callback_url: { type: string }

@@ -53,9 +53,14 @@ test('build_request makes a PDF request with previews under drafts/draft_<id>', 
 
   assert.deepEqual(request.source, { name: 'example-carousel' });
   assert.equal(request.slides.length, 3);
-  assert.deepEqual(request.pdf, { title: 'draft_21', previews: true });
+  assert.deepEqual(request.pdf, { title: 'draft_21', previews: true, mode: 'flat' });
   assert.deepEqual(request.output, { filename: 'draft_21.pdf', dir: 'drafts/draft_21' });
   assert.equal(request.metadata.draft_id, 21);
+});
+
+test('build_request makes a flat PDF unless pdf_mode asks for vector', () => {
+  const vector = carousel.build_request({ id: 21, media: MEDIA }, { template: 'example-carousel', pdf_mode: 'vector' });
+  assert.equal(vector.pdf.mode, 'vector');
 });
 
 test('build_request rejects a draft without slides, a missing template, and an unsafe id', () => {

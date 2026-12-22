@@ -54,6 +54,7 @@ describe('render_service_pdf', () => {
     assert.equal(result.width, 1080);
     assert.equal(result.height, 1350);
     assert.equal(result.title, 'carousel');
+    assert.equal(result.pdf_mode, 'vector', 'vector stays the default for plain renders');
     assert.deepEqual(result.previews, []);
 
     const info = read_pdf_info(await readFile(result.local_path));
@@ -78,6 +79,36 @@ describe('render_service_pdf', () => {
       assert.equal(path.dirname(preview.local_path), path.dirname(result.local_path));
       assert.deepEqual(read_png_size(await readFile(preview.local_path)), { width: 2160, height: 2700 });
     }
+  });
+
+  test('pdf.mode "flat" makes every page one picture, with previews from the same render', async () => {
+    const result = await service.render({
+      source: { name: 'example-carousel' },
+      slides,
+      pdf: { mode: 'flat', previews: true },
+      output: { filename: 'flat.pdf', dir: 'pdf_flat' },
+    });
+
+    assert.equal(result.pdf_mode, 'flat');
+    assert.equal(result.pages, 3);
+    assert.equal(result.width, 1080);
+    assert.equal(result.height, 1350);
+    assert.deepEqual(result.previews.map(p => p.filename), ['flat-01.png', 'flat-02.png', 'flat-03.png']);
+
+    const info = read_pdf_info(await readFile(result.local_path));
+    assert.equal(info.pages, 3);
+    assert.deepEqual(info.media_boxes, Array(3).fill([0, 0, 1080, 1350]));
+    assert.equal(info.jpeg_images, 3);
+    assert.deepEqual(info.image_sizes, Array(3).fill('2160x2700'));
+    assert.equal(info.soft_masks + info.patterns + info.shadings + info.fonts, 0);
+    assert.equal(info.title, 'flat');
+  });
+
+  test('rejects an unknown pdf.mode', async () => {
+    await assert.rejects(
+      service.render({ source: { name: 'example-carousel' }, slides, pdf: { mode: 'raster' }, output: { filename: 'x.pdf' } }),
+      error => error instanceof RenderError && error.code === 'INVALID_REQUEST' && /pdf\.mode/.test(error.message),
+    );
   });
 
   test('a .pdf output filename without slides renders a one-page PDF from vars', async () => {
