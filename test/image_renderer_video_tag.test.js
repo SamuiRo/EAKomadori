@@ -66,8 +66,8 @@ describe('image_renderer_video_tag', () => {
     );
   });
 
-  test('data-eavexa-skip leaves a <video> element untouched for image jobs too', async () => {
-    const png = await renderer.render_html(html_with_video('data-eavexa-skip'), FORMAT);
+  test('data-eakomadori-skip leaves a <video> element untouched for image jobs too', async () => {
+    const png = await renderer.render_html(html_with_video('data-eakomadori-skip'), FORMAT);
     const { width, height } = read_png_size(png);
 
     assert.equal(width, 32);

@@ -5,7 +5,7 @@ import { FORMATS } from '../../config/render_config.js';
 const BOOLEANS = ['json', 'help'];
 const ALIASES = { h: 'help' };
 
-const HELP = `Usage: eavexa formats [options]
+const HELP = `Usage: eakomadori formats [options]
 
 List the built-in output format presets.
 

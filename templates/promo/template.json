@@ -1,7 +1,7 @@
 {
   "name": "promo",
   "title": "Promo video — animated product spotlight",
-  "description": "9:16 promo video: logo, headline, staggered feature tags and a pulsing CTA, choreographed with --eavexa-progress / --eavexa-time-ms (no keyframes needed).",
+  "description": "9:16 promo video: logo, headline, staggered feature tags and a pulsing CTA, choreographed with --eakomadori-progress / --eakomadori-time-ms (no keyframes needed).",
   "version": "1.0.0",
   "entry": "template.html",
   "kind": "video",

@@ -1,5 +1,5 @@
 {
-  "name": "EAVexa - Sync Image",
+  "name": "EAKomadori - Sync Image",
   "nodes": [
     {
       "parameters": {},
@@ -32,7 +32,7 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-API-Key", "value": "={{ $env.EAVEXA_API_KEY }}" }
+            { "name": "X-API-Key", "value": "={{ $env.EAKOMADORI_API_KEY }}" }
           ]
         },
         "sendBody": true,
@@ -47,7 +47,7 @@
         }
       },
       "id": "render-image",
-      "name": "Render image (EAVexa)",
+      "name": "Render image (EAKomadori)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [680, 300]
@@ -58,9 +58,9 @@
       "main": [[{ "node": "Sample row (replace with Google Sheets / DB node)", "type": "main", "index": 0 }]]
     },
     "Sample row (replace with Google Sheets / DB node)": {
-      "main": [[{ "node": "Render image (EAVexa)", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Render image (EAKomadori)", "type": "main", "index": 0 }]]
     }
   },
   "pinData": {},
-  "meta": { "instanceId": "eavexa-docs-example" }
+  "meta": { "instanceId": "eakomadori-docs-example" }
 }

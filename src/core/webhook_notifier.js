@@ -5,12 +5,20 @@ import {
   WEBHOOK_SECRET, WEBHOOK_MAX_ATTEMPTS, WEBHOOK_TIMEOUT_MS,
   WEBHOOK_ALLOW_PRIVATE, WEBHOOK_ALLOWED_HOSTS,
 } from '../config/app_config.js';
+import { WEBHOOK_HEADER_PREFIXES } from '../config/legacy_names.js';
 
 // 1s -> 5s -> 20s -> 60s -> 300s, per docs/specification.md §8.3.
 const BACKOFF_MS = [1000, 5000, 20000, 60000, 300000];
 const BLOCKED_PROTOCOLS = ['file:', 'ftp:'];
 const BLOCKED_HOSTS = ['169.254.169.254']; // cloud metadata endpoint
 const PRIVATE_HOST_PATTERN = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|::1$)|^172\.(1[6-9]|2\d|3[01])\./;
+
+/** Each header under every name the service has had, all with the same value. */
+function branded_headers(values) {
+  return Object.fromEntries(WEBHOOK_HEADER_PREFIXES.flatMap(
+    prefix => Object.entries(values).map(([name, value]) => [`${prefix}${name}`, value]),
+  ));
+}
 
 /**
  * Delivers `render.completed`/`render.failed` webhooks with HMAC signing and
@@ -53,7 +61,7 @@ export default class WebhookNotifier {
 
     if (!this.secret && !this._warned_no_secret) {
       this._warned_no_secret = true;
-      log({ level: 'warn', msg: 'WEBHOOK_SECRET is not set — outgoing webhooks will not carry X-EAVexa-Signature' });
+      log({ level: 'warn', msg: 'WEBHOOK_SECRET is not set — outgoing webhooks will not carry X-EAKomadori-Signature' });
     }
 
     await this._attempt(job_id, event, 1, force);
@@ -182,17 +190,17 @@ export default class WebhookNotifier {
   _build_headers(job, event, delivery_id, body) {
     const headers = {
       'Content-Type': 'application/json',
-      'X-EAVexa-Event': event,
-      'X-EAVexa-Job-Id': job.id,
-      'X-EAVexa-Delivery': delivery_id,
+      ...branded_headers({ 'Event': event, 'Job-Id': job.id, 'Delivery': delivery_id }),
       ...job.callback.headers,
     };
 
     if (this.secret) {
       const timestamp = Math.floor(Date.now() / 1000);
       const signature = createHmac('sha256', this.secret).update(`${timestamp}.${body}`).digest('hex');
-      headers['X-EAVexa-Timestamp'] = String(timestamp);
-      headers['X-EAVexa-Signature'] = `sha256=${signature}`;
+      Object.assign(headers, branded_headers({
+        'Timestamp': String(timestamp),
+        'Signature': `sha256=${signature}`,
+      }));
     }
 
     return headers;

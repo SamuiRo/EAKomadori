@@ -14,7 +14,7 @@ describe('auth', () => {
   let work_dir, child, base_url;
 
   before(async () => {
-    work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-auth-'));
+    work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-auth-'));
     await mkdir(path.join(work_dir, 'templates', 'greet'), { recursive: true });
     await writeFile(path.join(work_dir, 'templates', 'greet', 'template.html'), '<html><body style="margin:0;background:#000"></body></html>', 'utf-8');
 
@@ -24,7 +24,7 @@ describe('auth', () => {
     child = spawn(process.execPath, [CLI_PATH, 'serve', '--port', String(port)], {
       env: {
         ...process.env,
-        EAVEXA_API_KEY: API_KEY,
+        EAKOMADORI_API_KEY: API_KEY,
         BUILTIN_TEMPLATES_DIR: path.join(work_dir, 'templates'),
         DATA_DIR: path.join(work_dir, 'data'),
         RESULT_TOKEN_SECRET: 'token-secret',
@@ -74,7 +74,7 @@ describe('auth', () => {
     assert.equal(res.status, 200);
   });
 
-  test('/healthz stays open even with EAVEXA_API_KEY set', async () => {
+  test('/healthz stays open even with EAKOMADORI_API_KEY set', async () => {
     const res = await fetch(`${base_url}/healthz`);
     assert.equal(res.status, 200);
   });

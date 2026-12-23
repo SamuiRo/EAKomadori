@@ -7,7 +7,7 @@ Related docs:
 - [HTML templates](templates.md)
 - [Troubleshooting](troubleshooting.md)
 
-EAVexa renders video in three steps:
+EAKomadori renders video in three steps:
 
 1. Opens the HTML template in Playwright.
 2. Captures deterministic PNG frames: `frame_000000.png`, `frame_000001.png`, ...
@@ -68,7 +68,7 @@ Instead, expose this function in the template:
 
 ```html
 <script>
-  window.eavexa_render_frame = ({ time_s, progress, frame, fps, duration }) => {
+  window.eakomadori_render_frame = ({ time_s, progress, frame, fps, duration }) => {
     const title = document.querySelector('.title');
 
     title.style.opacity = progress;
@@ -77,7 +77,7 @@ Instead, expose this function in the template:
 </script>
 ```
 
-EAVexa calls `window.eavexa_render_frame(...)` before every screenshot.
+EAKomadori calls `window.eakomadori_render_frame(...)` before every screenshot.
 
 The frame state contains:
 
@@ -104,14 +104,14 @@ seeked on `frame_time_s` so their content plays at true speed.
 
 ## Built-in CSS variables
 
-Before every screenshot, EAVexa also writes these CSS variables to `:root`:
+Before every screenshot, EAKomadori also writes these CSS variables to `:root`:
 
 ```css
 :root {
-  --eavexa-time: 0s;
-  --eavexa-time-ms: 0ms;
-  --eavexa-progress: 0;
-  --eavexa-frame: 0;
+  --eakomadori-time: 0s;
+  --eakomadori-time-ms: 0ms;
+  --eakomadori-progress: 0;
+  --eakomadori-frame: 0;
 }
 ```
 
@@ -120,7 +120,7 @@ Example:
 ```css
 .bar {
   transform-origin: left center;
-  transform: scaleX(var(--eavexa-progress));
+  transform: scaleX(var(--eakomadori-progress));
 }
 ```
 
@@ -168,7 +168,7 @@ Example:
       return 1 - Math.pow(1 - t, 3);
     }
 
-    window.eavexa_render_frame = ({ progress }) => {
+    window.eakomadori_render_frame = ({ progress }) => {
       const title = document.querySelector('.title');
       const eased = ease_out_cubic(progress);
 
@@ -182,7 +182,7 @@ Example:
 
 ## CSS animations
 
-Simple CSS animations are supported. EAVexa tries to pause all Web Animations and set their `currentTime` for each frame.
+Simple CSS animations are supported. EAKomadori tries to pause all Web Animations and set their `currentTime` for each frame.
 
 ```css
 .title {
@@ -202,7 +202,7 @@ Simple CSS animations are supported. EAVexa tries to pause all Web Animations an
 }
 ```
 
-For complex work, prefer `window.eavexa_render_frame`. It gives exact control and avoids timing differences between machines.
+For complex work, prefer `window.eakomadori_render_frame`. It gives exact control and avoids timing differences between machines.
 
 ## GSAP pattern
 
@@ -217,7 +217,7 @@ If a template uses GSAP, create a paused timeline and set its progress manually:
     { opacity: 1, y: 0, duration: 1, ease: 'power3.out' },
   );
 
-  window.eavexa_render_frame = ({ progress }) => {
+  window.eakomadori_render_frame = ({ progress }) => {
     tl.progress(progress);
   };
 </script>
@@ -232,7 +232,7 @@ For `<canvas>`, redraw the whole frame inside the hook:
   const canvas = document.querySelector('canvas');
   const ctx = canvas.getContext('2d');
 
-  window.eavexa_render_frame = ({ progress }) => {
+  window.eakomadori_render_frame = ({ progress }) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#101014';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -248,25 +248,25 @@ For `<canvas>`, redraw the whole frame inside the hook:
 ## Video Elements (`<video>` tag)
 
 `<video>` elements embedded in a template (e.g. background footage) are handled
-automatically — no `eavexa_render_frame` code required:
+automatically — no `eakomadori_render_frame` code required:
 
 - Every `<video>` is paused, muted, and taken off `autoplay`/`loop` as soon as the page
   loads, so real-time playback never drifts out of sync with frame capture.
-- EAVexa waits for each video's metadata (`duration`) to load before the frame loop
+- EAKomadori waits for each video's metadata (`duration`) to load before the frame loop
   starts, bounded by `VIDEO_TAG_TIMEOUT_MS` (default `5000`ms) — a stuck video logs a
   warning and rendering proceeds with videos as-is rather than hanging. A video marked
   `preload="none"` is switched to `preload="auto"` first, since the browser would
   otherwise never load metadata at all.
 - Before every frame, each video is seeked to `frame_time_s % video.duration`, so a clip
   shorter than the render `duration` **loops** instead of freezing on its last frame.
-  A clip longer than `duration` never reaches its end. EAVexa waits for the browser's
+  A clip longer than `duration` never reaches its end. EAKomadori waits for the browser's
   `seeked` event (bounded per-frame, capped at 2000ms) before the screenshot is taken.
 - Videos are sampled at `frame_time_s` (`frame / fps`) rather than the `time_s` that
   drives CSS animations. `time_s` spans `[0, duration]` inclusive, so its last frame
   lands exactly on `duration` — a clip as long as the render would wrap straight back
   to its first frame. `frame_time_s` advances in real time and never hits that endpoint.
 - Seeking happens after Web Animations are paused and before
-  `window.eavexa_render_frame(...)` is called, so the hook can read `video.currentTime`
+  `window.eakomadori_render_frame(...)` is called, so the hook can read `video.currentTime`
   already updated for the frame if it needs to react to it.
 
 ```html
@@ -282,12 +282,12 @@ data/inputs/<job_id>/
     loop.mp4
 ```
 
-**Opting a video out of automatic control** — add `data-eavexa-skip` when a template
+**Opting a video out of automatic control** — add `data-eakomadori-skip` when a template
 drives a `<video>` itself (e.g. it isn't meant to be visible, or timing is managed by
 custom script):
 
 ```html
-<video src="./videos/loop.mp4" data-eavexa-skip></video>
+<video src="./videos/loop.mp4" data-eakomadori-skip></video>
 ```
 
 **Image jobs** freeze every non-skipped `<video>` on its first frame (`currentTime: 0`)
@@ -301,11 +301,11 @@ PNG output. See [Image Rendering Notes](templates.md#image-rendering-notes).
 - Use `font-display: block` for local and Google fonts.
 - Avoid `setInterval()` and `setTimeout()` for animation state.
 - Avoid relying on hover state, cursor position, or random values. A plain `<video>` tag
-  is safe — EAVexa drives its playback per frame rather than in real time.
+  is safe — EAKomadori drives its playback per frame rather than in real time.
 - Encode embedded clips as H.264 `.mp4` or VP9 `.webm`, with dense keyframes so per-frame
   seeking stays fast. H.265/HEVC is not decodable by the bundled Chromium.
 - If randomness is needed, use fixed values or a seeded generator.
-- Avoid CSS transitions for timeline-critical animation; use direct styles in `eavexa_render_frame`.
+- Avoid CSS transitions for timeline-critical animation; use direct styles in `eakomadori_render_frame`.
 - Use `keep_frames: true` when debugging visual artifacts.
 
 ## Output quality tips
@@ -313,4 +313,4 @@ PNG output. See [Image Rendering Notes](templates.md#image-rendering-notes).
 - Start with `.mp4`, `fps: 30`, `crf: 18`.
 - Use `fps: 60` only when motion really needs it; it doubles frame count.
 - Use `crf: 16` for cleaner files, `crf: 20`-`23` for smaller files.
-- Keep dimensions even when possible. EAVexa pads odd dimensions for video encoders, but even dimensions are cleaner.
+- Keep dimensions even when possible. EAKomadori pads odd dimensions for video encoders, but even dimensions are cleaner.

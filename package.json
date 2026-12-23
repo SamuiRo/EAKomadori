@@ -1,11 +1,12 @@
 {
-  "name": "eavexa",
-  "version": "2.5.0",
+  "name": "eakomadori",
+  "version": "2.6.0",
   "description": "Render HTML templates to PNG images, multi-page PDFs and MP4/WebM/MOV/MKV videos, via CLI, HTTP API, or a jobs.json batch runner",
   "type": "module",
   "main": "src/index.js",
   "bin": {
-    "eavexa": "src/cli/cli.js"
+    "eakomadori": "src/cli/cli.js",
+    "eavexa": "src/cli/eavexa.js"
   },
   "engines": {
     "node": ">=18"
@@ -30,15 +31,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SamuiRo/EAVexa.git"
+    "url": "git+https://github.com/SamuiRo/EAKomadori.git"
   },
   "keywords": [],
   "author": "StarLith",
   "license": "GPL-3.0",
   "bugs": {
-    "url": "https://github.com/SamuiRo/EAVexa/issues"
+    "url": "https://github.com/SamuiRo/EAKomadori/issues"
   },
-  "homepage": "https://github.com/SamuiRo/EAVexa#readme",
+  "homepage": "https://github.com/SamuiRo/EAKomadori#readme",
   "dependencies": {
     "chalk": "^5.6.2",
     "dotenv": "^17.4.2",

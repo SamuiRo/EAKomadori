@@ -16,7 +16,7 @@ const BOOLEANS = [
 ];
 const ALIASES = { t: 'template', f: 'format', o: 'out', h: 'help' };
 
-const HELP = `Usage: eavexa render [options]
+const HELP = `Usage: eakomadori render [options]
 
 Render a single template to an image, a video, or a multi-page PDF.
 
@@ -54,19 +54,19 @@ Options:
       --open                    Open the result with the OS default handler
 
 Examples:
-  eavexa render -t story_pricing_pro --var TITLE="Launch week" -o ./out.png
-  eavexa render --file ./my.html --format story -o ./out.png
-  cat my.html | eavexa render --stdin --format story -o - > out.png
-  eavexa render -t promo --video-duration 8 --fps 30 -o ./promo.mp4
-  eavexa render -t example-carousel --slides ./slides.json -o ./carousel.pdf
-  eavexa render -t promo --video-duration 30 -o ./promo.mp4 \\
-                --callback-url http://localhost:5678/webhook/eavexa-done
+  eakomadori render -t story_pricing_pro --var TITLE="Launch week" -o ./out.png
+  eakomadori render --file ./my.html --format story -o ./out.png
+  cat my.html | eakomadori render --stdin --format story -o - > out.png
+  eakomadori render -t promo --video-duration 8 --fps 30 -o ./promo.mp4
+  eakomadori render -t example-carousel --slides ./slides.json -o ./carousel.pdf
+  eakomadori render -t promo --video-duration 30 -o ./promo.mp4 \\
+                --callback-url http://localhost:5678/webhook/eakomadori-done
 
 Note: --callback-url keeps this process alive until the render (and the
 first webhook delivery attempt) finish — there is no background daemon yet
 (that lands with the HTTP server in Крок 4). A failed delivery still
 schedules a retry durably in the job store, resumed the next time any
-"eavexa" command runs and calls RenderService.start().`;
+"eakomadori" command runs and calls RenderService.start().`;
 
 export default async function render_command(argv) {
   const args = parse_args(argv, { aliases: ALIASES, booleans: BOOLEANS });

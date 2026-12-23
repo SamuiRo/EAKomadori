@@ -11,7 +11,7 @@ npm install
 npx playwright install chromium
 ```
 
-EAVexa uses `ffmpeg-static` for video encoding. You do not need to install FFmpeg globally.
+EAKomadori uses `ffmpeg-static` for video encoding. You do not need to install FFmpeg globally.
 
 If you prefer a system FFmpeg binary, set:
 
@@ -84,7 +84,7 @@ Add a job to `data/jobs.json`:
       "output": "hello_card.png",
       "format": "post_square",
       "vars": {
-        "TITLE": "Hello EAVexa"
+        "TITLE": "Hello EAKomadori"
       }
     }
   ]
@@ -130,11 +130,11 @@ Use the same folder and template concept, but add a `video` block and output a s
 }
 ```
 
-Video templates should expose `window.eavexa_render_frame(...)` when animation needs to be exact:
+Video templates should expose `window.eakomadori_render_frame(...)` when animation needs to be exact:
 
 ```html
 <script>
-  window.eavexa_render_frame = ({ progress }) => {
+  window.eakomadori_render_frame = ({ progress }) => {
     const title = document.querySelector('h1');
 
     title.style.opacity = progress;

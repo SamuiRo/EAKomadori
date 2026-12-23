@@ -6,7 +6,7 @@ import { tmpdir } from 'os';
 import RenderJobBuilder from '../src/modules/jobs/render_job_builder.js';
 
 test('build_render_job builds a raw render request pointing at the job template, no side effects (B9)', () => {
-  const inputs_dir = path.join(tmpdir(), `eavexa-test-inputs-${Date.now()}`);
+  const inputs_dir = path.join(tmpdir(), `eakomadori-test-inputs-${Date.now()}`);
   const builder    = new RenderJobBuilder({ inputs_dir });
 
   const request = builder.build_render_job({
@@ -30,7 +30,7 @@ test('build_render_job builds a raw render request pointing at the job template,
 });
 
 test('build_render_jobs maps every job through build_render_job', () => {
-  const builder = new RenderJobBuilder({ inputs_dir: path.join(tmpdir(), 'eavexa-test-inputs-batch') });
+  const builder = new RenderJobBuilder({ inputs_dir: path.join(tmpdir(), 'eakomadori-test-inputs-batch') });
 
   const requests = builder.build_render_jobs([
     { id: 'a', template: 't.html', output: 'a.png', format: 'story' },
@@ -43,7 +43,7 @@ test('build_render_jobs maps every job through build_render_job', () => {
 });
 
 test('build_render_job passes slides and pdf options through for PDF jobs', () => {
-  const builder = new RenderJobBuilder({ inputs_dir: path.join(tmpdir(), 'eavexa-test-inputs-pdf') });
+  const builder = new RenderJobBuilder({ inputs_dir: path.join(tmpdir(), 'eakomadori-test-inputs-pdf') });
 
   const request = builder.build_render_job({
     id: 'deck', template: 't.html', output: 'deck.pdf', format: 'post_portrait',

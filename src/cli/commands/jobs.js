@@ -8,7 +8,7 @@ import { format_bytes } from '../../shared/utils.js';
 const BOOLEANS = ['json', 'dry-run', 'help'];
 const ALIASES = { h: 'help' };
 
-const HELP = `Usage: eavexa jobs <list|show|cancel|prune|stats> [options]
+const HELP = `Usage: eakomadori jobs <list|show|cancel|prune|stats> [options]
 
   list [--status s] [--limit n]     List jobs, newest first
   show <id>                         Print one job's full record
@@ -73,7 +73,7 @@ async function list_jobs(service, args, output) {
 }
 
 async function show_job(service, id, output) {
-  if (!id) throw new RenderError('INVALID_REQUEST', 'Usage: eavexa jobs show <id>');
+  if (!id) throw new RenderError('INVALID_REQUEST', 'Usage: eakomadori jobs show <id>');
 
   const job = await service.job_store.get(id);
   if (!job) throw new RenderError('JOB_NOT_FOUND', `Job "${id}" was not found`, { job_id: id });
@@ -82,7 +82,7 @@ async function show_job(service, id, output) {
 }
 
 async function cancel_job(service, id, output) {
-  if (!id) throw new RenderError('INVALID_REQUEST', 'Usage: eavexa jobs cancel <id>');
+  if (!id) throw new RenderError('INVALID_REQUEST', 'Usage: eakomadori jobs cancel <id>');
 
   const job = await service.cancel(id);
 

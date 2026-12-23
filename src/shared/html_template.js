@@ -83,7 +83,7 @@ export function inject_font_preloads(html, font_urls) {
  */
 export function build_pdf_document(pages_html, { width, height, title = '' }) {
   const frames = pages_html
-    .map((page_html, index) => `<iframe class="eavexa-page" title="page ${index + 1}" scrolling="no" srcdoc="${escape_html(page_html)}"></iframe>`)
+    .map((page_html, index) => `<iframe class="eakomadori-page" title="page ${index + 1}" scrolling="no" srcdoc="${escape_html(page_html)}"></iframe>`)
     .join('\n');
 
   return `<!doctype html>
@@ -94,8 +94,8 @@ export function build_pdf_document(pages_html, { width, height, title = '' }) {
 <style>
   @page { margin: 0; }
   html, body { margin: 0; padding: 0; background: transparent; }
-  .eavexa-page { display: block; width: ${width}px; height: ${height}px; border: 0; margin: 0; padding: 0; overflow: hidden; }
-  .eavexa-page + .eavexa-page { break-before: page; }
+  .eakomadori-page { display: block; width: ${width}px; height: ${height}px; border: 0; margin: 0; padding: 0; overflow: hidden; }
+  .eakomadori-page + .eakomadori-page { break-before: page; }
 </style>
 </head>
 <body>

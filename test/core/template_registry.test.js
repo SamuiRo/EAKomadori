@@ -23,7 +23,7 @@ async function make_template_dir(root, name, { manifest, html } = {}) {
 }
 
 test('resolve() reads an explicit template.json manifest', async () => {
-  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-registry-builtin-'));
+  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-registry-builtin-'));
 
   try {
     await make_template_dir(builtin_dir, 'promo', {
@@ -43,7 +43,7 @@ test('resolve() reads an explicit template.json manifest', async () => {
 });
 
 test('resolve() infers a manifest when template.json is missing', async () => {
-  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-registry-builtin-'));
+  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-registry-builtin-'));
 
   try {
     await make_template_dir(builtin_dir, 'inferred_tpl', { html: '<html><body>{{A}} {{{B}}}</body></html>' });
@@ -60,8 +60,8 @@ test('resolve() infers a manifest when template.json is missing', async () => {
 });
 
 test('user_dir overrides builtin_dir for the same template name', async () => {
-  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-registry-builtin-'));
-  const user_dir    = await mkdtemp(path.join(tmpdir(), 'eavexa-registry-user-'));
+  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-registry-builtin-'));
+  const user_dir    = await mkdtemp(path.join(tmpdir(), 'eakomadori-registry-user-'));
 
   try {
     await make_template_dir(builtin_dir, 'shared_name', { html: '<html>builtin</html>' });
@@ -110,7 +110,7 @@ test('the real BUILTIN_TEMPLATES_DIR registry is non-empty and includes the temp
 });
 
 test('read_html() returns the entry file contents', async () => {
-  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-registry-builtin-'));
+  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-registry-builtin-'));
 
   try {
     await make_template_dir(builtin_dir, 'html_read', { html: '<html>hi</html>' });

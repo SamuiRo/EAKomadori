@@ -5,6 +5,30 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-23
+
+### Changed
+- **EAVexa is now EAKomadori** — in the code, the package (`eakomadori`), the CLI, the
+  docs, Docker and the repository links. Komadori (コマ撮り) is Japanese for frame-by-frame
+  shooting. The HTTP API is unchanged: same routes, `X-API-Key`, bodies and error codes.
+  See [docs/renaming.md](docs/renaming.md) for every name and how to upgrade.
+- Docker Compose: the service is now `eakomadori` (still reachable as `eavexa` on the
+  network); upgrade with `--remove-orphans`. Volume names stay, so no data moves.
+- A blank `EAKOMADORI_*` / `EAVEXA_*` variable now counts as unset.
+
+### Added
+- New names: the `eakomadori` command, `EAKOMADORI_PORT` / `_HOST` / `_API_KEY` /
+  `_PUBLIC_URL`, `X-EAKomadori-*` webhook headers, the `eakomadori` field of
+  `GET /v1/version`, and `eakomadori_render_frame` / `data-eakomadori-skip` /
+  `--eakomadori-*` in templates.
+
+### Deprecated
+- The old names all keep working, and the new one wins when both are set: the `eavexa`
+  command, `EAVEXA_PORT` / `_HOST` / `_API_KEY` / `_PUBLIC_URL`, `X-EAVexa-*` webhook
+  headers (sent alongside the new ones), the `eavexa` version field, and
+  `eavexa_render_frame` / `data-eavexa-skip` / `--eavexa-*`. `serve` and `doctor` point out
+  old variables that are still set.
+
 ## [2.5.0] - 2026-12-23
 
 ### Fixed

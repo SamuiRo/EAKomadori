@@ -10,7 +10,7 @@ import ffmpeg_path from 'ffmpeg-static';
  * a real relative path (not a data: URL) without a checked-in fixture.
  */
 export async function make_test_image({ size = '32x32' } = {}) {
-  const dir         = await mkdtemp(path.join(os.tmpdir(), 'eavexa-image-fixture-'));
+  const dir         = await mkdtemp(path.join(os.tmpdir(), 'eakomadori-image-fixture-'));
   const output_path = path.join(dir, 'test.png');
 
   await new Promise((resolve, reject) => {

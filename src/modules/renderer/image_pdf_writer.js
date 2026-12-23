@@ -2,7 +2,7 @@
 // C4 (DHT), C8 (JPG) and CC (DAC) share the range but are not frames.
 const SOF_MARKERS = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
 const COLOR_SPACES = { 1: '/DeviceGray', 3: '/DeviceRGB', 4: '/DeviceCMYK' };
-const PRODUCER = 'EAVexa';
+const PRODUCER = 'EAKomadori';
 
 // ─── ImagePdfWriter ───────────────────────────────────────────────────────────
 

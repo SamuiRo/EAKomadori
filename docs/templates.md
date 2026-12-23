@@ -1,10 +1,10 @@
 # HTML Templates
 
-Templates are normal HTML files. EAVexa opens them in Playwright Chromium, waits for the page and fonts, then captures the result.
+Templates are normal HTML files. EAKomadori opens them in Playwright Chromium, waits for the page and fonts, then captures the result.
 
 ## Two ways templates are organized
 
-**Legacy — `data/jobs.json` / `eavexa batch`:** every job has its own folder under
+**Legacy — `data/jobs.json` / `eakomadori batch`:** every job has its own folder under
 `data/inputs/<job_id>/`, referenced by filename from the job entry:
 
 ```text
@@ -22,7 +22,7 @@ data/inputs/<job_id>/
 }
 ```
 
-**Registry — `eavexa render -t <name>`, `eavexa templates`, and the HTTP API's
+**Registry — `eakomadori render -t <name>`, `eakomadori templates`, and the HTTP API's
 `source.name`:** a named directory under `templates/` (builtin, checked into git) or
 `data/templates/` (user-added; overrides a builtin template of the same name):
 
@@ -42,10 +42,10 @@ point — placeholders, assets, fonts, layout — applies identically to either.
 
 ## Template Manifest (`template.json`)
 
-Optional. Without one, EAVexa **infers** a manifest: `name` from the directory name,
+Optional. Without one, EAKomadori **infers** a manifest: `name` from the directory name,
 `entry` = `template.html` (or the one `.html` file present if there's exactly one),
 `vars` = every unique `{{KEY}}`/`{{{KEY}}}` found in the HTML (all treated as optional
-strings), `kind: "both"`. `eavexa templates show <name>` and `GET /v1/templates/:name`
+strings), `kind: "both"`. `eakomadori templates show <name>` and `GET /v1/templates/:name`
 both mark an inferred manifest with `"inferred": true` — this means **every existing
 template already works through the registry with zero changes.**
 
@@ -136,7 +136,7 @@ body {
 }
 ```
 
-EAVexa clips screenshots to the configured viewport. Content outside the viewport is not visible.
+EAKomadori clips screenshots to the configured viewport. Content outside the viewport is not visible.
 
 ## Placeholders
 
@@ -206,11 +206,11 @@ data/inputs/promo_story/
 <video src="./videos/loop.mp4" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
 ```
 
-EAVexa takes over playback automatically — image jobs freeze the video on its first frame,
+EAKomadori takes over playback automatically — image jobs freeze the video on its first frame,
 video jobs seek it per captured frame so it loops in step with the render. No
-`eavexa_render_frame` code is needed. See
+`eakomadori_render_frame` code is needed. See
 [Video elements](video_rendering.md#video-elements-video-tag) for the details and the
-`data-eavexa-skip` opt-out.
+`data-eakomadori-skip` opt-out.
 
 The bundled Playwright Chromium decodes H.264 (`.mp4`) and VP8/VP9/AV1 (`.webm`).
 H.265/HEVC and Theora are not supported.
@@ -278,7 +278,7 @@ CSS animations are disabled for PNG screenshots so the image is captured in a st
 
 A template designed as **one slide** becomes a multi-page PDF when the render request
 carries `slides` (CLI: `--slides`), one vars object per page — see
-[cli.md](cli.md#eavexa-render) and [api.md](api.md#post-v1render). Write the template for a
+[cli.md](cli.md#eakomadori-render) and [api.md](api.md#post-v1render). Write the template for a
 single slide exactly as for a PNG; every page is rendered in its own isolated document, so
 `html`/`body` sizing, `:root` variables and absolutely positioned layouts need no changes.
 Pages print at the format size with 1 CSS px = 1 pt, so `post_portrait` gives 1080×1350.
@@ -294,7 +294,7 @@ point, with sample slides in `templates/example-carousel/examples/slides.json`.
 | Mode | Pages are | Use it for | Trade-off |
 | --- | --- | --- | --- |
 | `vector` (default for `render`, `/v1/render`, `jobs.json`) | Chromium's print output: vector text and shapes, effects as soft masks, blend modes, shadings and patterns | Documents people read, print, search or copy text from | Viewers that mishandle transparency can drop layers — **LinkedIn's document carousel showed a `mask-image` + gradient background almost black** |
-| `flat` (default for `eavexa draft` and `POST /v1/drafts/carousel`) | One JPEG of the slide per page (quality 92, at the format's DPR — 2160×2700 px for `post_portrait`), embedded as-is | Anything uploaded to LinkedIn or another social network; any slide with masks, blend modes or layered gradients | Text is part of the picture: not selectable or searchable; files are usually larger for text-only slides |
+| `flat` (default for `eakomadori draft` and `POST /v1/drafts/carousel`) | One JPEG of the slide per page (quality 92, at the format's DPR — 2160×2700 px for `post_portrait`), embedded as-is | Anything uploaded to LinkedIn or another social network; any slide with masks, blend modes or layered gradients | Text is part of the picture: not selectable or searchable; files are usually larger for text-only slides |
 
 A flat page is the same paint as the slide's PNG (the preview and the JPEG are taken from
 one render), so it looks exactly like the PNG everywhere. The PDF carries no `/SMask`,
@@ -307,7 +307,7 @@ Video jobs keep animations controllable per frame. For precise videos, expose:
 
 ```html
 <script>
-  window.eavexa_render_frame = ({ progress, time_s }) => {
+  window.eakomadori_render_frame = ({ progress, time_s }) => {
     // set DOM, SVG, canvas, or animation state here
   };
 </script>

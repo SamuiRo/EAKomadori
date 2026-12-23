@@ -10,13 +10,14 @@ import { create_output } from '../output.js';
 import TemplateRegistry from '../../core/template_registry.js';
 import {
   CHROME_PATH, FFMPEG_PATH, TMP_DIR, OUTPUT_DIR, TEMPLATES_DIR, BUILTIN_TEMPLATES_DIR,
+  LEGACY_ENV_NOTICES,
 } from '../../config/app_config.js';
 
 const exec_file = promisify(execFile);
 const BOOLEANS = ['json', 'help'];
 const ALIASES = { h: 'help' };
 
-const HELP = `Usage: eavexa doctor [options]
+const HELP = `Usage: eakomadori doctor [options]
 
 Check that Chromium, FFmpeg, and the configured directories are usable.
 Exits with code 4 if any check fails.
@@ -56,6 +57,8 @@ async function run_checks() {
     await check_writable('TMP_DIR', TMP_DIR),
     await check_writable('OUTPUT_DIR', OUTPUT_DIR),
     ...(await check_templates()),
+    // Old variable names still work, so they never fail the check
+    ...LEGACY_ENV_NOTICES.map(notice => ({ name: 'Old variable name', ok: true, detail: notice })),
   ];
 }
 
@@ -94,7 +97,7 @@ async function check_templates() {
 function check_node_version() {
   const major = Number(process.versions.node.split('.')[0]);
   const ok = major >= 18;
-  return { name: `Node.js ${process.version}`, ok, detail: ok ? null : 'EAVexa requires Node 18 or newer' };
+  return { name: `Node.js ${process.version}`, ok, detail: ok ? null : 'EAKomadori requires Node 18 or newer' };
 }
 
 function check_chromium() {
@@ -129,7 +132,7 @@ async function check_writable(name, dir) {
   try {
     await mkdir(dir, { recursive: true });
 
-    const probe = path.join(dir, `.eavexa_doctor_${Date.now()}`);
+    const probe = path.join(dir, `.eakomadori_doctor_${Date.now()}`);
     await writeFile(probe, 'ok');
     await unlink(probe);
 

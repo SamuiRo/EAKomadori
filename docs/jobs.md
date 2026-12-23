@@ -1,6 +1,6 @@
 # Jobs Configuration
 
-Jobs live in `data/jobs.json`. EAVexa reads the file, skips disabled jobs, validates the enabled jobs, and renders each one.
+Jobs live in `data/jobs.json`. EAKomadori reads the file, skips disabled jobs, validates the enabled jobs, and renders each one.
 
 ## File Shape
 
@@ -118,7 +118,7 @@ A video job has a `video` block and must use one of these output extensions:
 }
 ```
 
-If `output` is a video extension but `video` is missing (or vice versa — a `video` block with a non-video/non-`.png` `output`), EAVexa stops with a clear validation error before rendering anything.
+If `output` is a video extension but `video` is missing (or vice versa — a `video` block with a non-video/non-`.png` `output`), EAKomadori stops with a clear validation error before rendering anything.
 
 ## Predefined Formats
 
@@ -158,7 +158,7 @@ height * device_scale_factor
 
 ## Job Folder Rules
 
-For a job with `"id": "promo_story"`, EAVexa expects:
+For a job with `"id": "promo_story"`, EAKomadori expects:
 
 ```text
 data/inputs/promo_story/template.html

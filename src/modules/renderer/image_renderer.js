@@ -2,6 +2,7 @@ import { chromium }          from 'playwright';
 import ImagePdfWriter         from './image_pdf_writer.js';
 import { build_render_options, FLAT_PDF_JPEG_QUALITY } from '../../config/render_config.js';
 import { CHROME_PATH, NETWORK_TIMEOUT_MS, FONT_TIMEOUT_MS, VIDEO_TAG_TIMEOUT_MS } from '../../config/app_config.js';
+import { VIDEO_SKIP_SELECTOR } from '../../config/legacy_names.js';
 import { build_launch_args, resolve_executable_path, prime_local_file_origin } from '../../shared/chromium.js';
 import { inject_base_url, inject_font_preloads, build_pdf_document } from '../../shared/html_template.js';
 import { sleep }              from '../../shared/utils.js';
@@ -300,15 +301,15 @@ export default class ImageRenderer {
    * Pause, mute, and freeze every <video> element on its first frame —
    * mirrors `animations: 'disabled'` freezing CSS animations at t=0, so an
    * image job captures a stable frame instead of whatever the video happened
-   * to autoplay to. Elements marked `data-eavexa-skip` are left alone.
+   * to autoplay to. Elements marked `data-eakomadori-skip` are left alone.
    */
   async _prepare_videos(page) {
     let timed_out = false;
 
     await Promise.race([
-      page.evaluate(() => Promise.all(
+      page.evaluate(skip_selector => Promise.all(
         Array.from(document.querySelectorAll('video'))
-          .filter(video => !video.hasAttribute('data-eavexa-skip'))
+          .filter(video => !video.matches(skip_selector))
           .map(video => new Promise(resolve => {
             video.pause();
             video.muted = true;
@@ -340,7 +341,7 @@ export default class ImageRenderer {
               video.addEventListener('error', resolve, { once: true });
             }
           })),
-      )),
+      ), VIDEO_SKIP_SELECTOR),
       sleep(this.video_timeout_ms).then(() => { timed_out = true; }),
     ]);
 

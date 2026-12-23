@@ -13,8 +13,11 @@ function safe_version(module_path) {
   }
 }
 
+const VERSION = safe_version('../../../package.json');
+
 const VERSIONS = {
-  eavexa: safe_version('../../../package.json'),
+  eakomadori: VERSION,
+  eavexa: VERSION, // deprecated: the name before 2.6.0
   node: process.version,
   playwright: safe_version('playwright/package.json'),
   ffmpeg_static: safe_version('ffmpeg-static/package.json'),
@@ -44,7 +47,7 @@ export default function register_meta_routes(router, ctx) {
     // Simplified readiness: a browser that has never launched yet isn't
     // "dead", so the one cheap, unambiguous signal we check is queue
     // saturation. A deeper Chromium/FFmpeg liveness probe belongs to
-    // `eavexa doctor`, which can afford to actually spawn processes.
+    // `eakomadori doctor`, which can afford to actually spawn processes.
     const stats = ctx.service.queue.stats();
     const lane_full = Object.keys(stats.queued).some(
       lane => (stats.queued[lane] ?? 0) + (stats.running[lane] ?? 0) >= QUEUE_MAX,

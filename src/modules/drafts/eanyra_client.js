@@ -4,7 +4,7 @@ import { EANYRA_MCP_URL, EANYRA_MCP_TOKEN, EANYRA_TIMEOUT_MS } from '../../confi
 import { log } from '../../shared/logger.js';
 
 const require = createRequire(import.meta.url);
-const { version: EAVEXA_VERSION } = require('../../../package.json');
+const { version: EAKOMADORI_VERSION } = require('../../../package.json');
 
 const PROTOCOL_VERSION = '2025-06-18';
 
@@ -13,7 +13,7 @@ const PROTOCOL_VERSION = '2025-06-18';
 /**
  * Minimal MCP client for EANyra's Streamable HTTP endpoint (`/mcp`, Bearer
  * token) — just enough JSON-RPC to call its draft tools, over global fetch,
- * so EAVexa needs no MCP SDK dependency. Responses may come back as plain
+ * so EAKomadori needs no MCP SDK dependency. Responses may come back as plain
  * JSON or as a short `text/event-stream`; both are handled.
  *
  * Usage:
@@ -48,7 +48,7 @@ export default class EanyraClient {
     const { message, headers } = await this._request('initialize', {
       protocolVersion: PROTOCOL_VERSION,
       capabilities:    {},
-      clientInfo:      { name: 'eavexa', version: EAVEXA_VERSION },
+      clientInfo:      { name: 'eakomadori', version: EAKOMADORI_VERSION },
     });
 
     this.session_id       = headers.get('mcp-session-id');
@@ -92,7 +92,7 @@ export default class EanyraClient {
   }
 
   /**
-   * Whether `tool` declares `property` in its input schema — lets EAVexa use
+   * Whether `tool` declares `property` in its input schema — lets EAKomadori use
    * newer EANyra fields (e.g. draft_update.document_file) only when present.
    */
   async tool_accepts(tool, property) {

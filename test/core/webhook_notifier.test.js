@@ -10,7 +10,7 @@ import WebhookNotifier from '../../src/core/webhook_notifier.js';
 import { new_job_id } from '../../src/core/ids.js';
 
 async function make_job_store() {
-  const dir = await mkdtemp(path.join(tmpdir(), 'eavexa-webhook-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-webhook-'));
   return { store: new FileJobStore({ dir }), dir };
 }
 
@@ -64,12 +64,18 @@ test('delivers successfully and signs the body when a secret is configured', asy
 
     assert.equal(requests.length, 1);
     const { headers, body } = requests[0];
-    assert.equal(headers['x-eavexa-event'], 'render.completed');
-    assert.equal(headers['x-eavexa-job-id'], job_id);
-    assert.ok(headers['x-eavexa-signature']);
+    assert.equal(headers['x-eakomadori-event'], 'render.completed');
+    assert.equal(headers['x-eakomadori-job-id'], job_id);
+    assert.ok(headers['x-eakomadori-signature']);
 
-    const expected = createHmac('sha256', 'topsecret').update(`${headers['x-eavexa-timestamp']}.${body}`).digest('hex');
-    assert.equal(headers['x-eavexa-signature'], `sha256=${expected}`);
+    const expected = createHmac('sha256', 'topsecret').update(`${headers['x-eakomadori-timestamp']}.${body}`).digest('hex');
+    assert.equal(headers['x-eakomadori-signature'], `sha256=${expected}`);
+
+    // Receivers written before the rename read the same values under the old names
+    for (const name of ['event', 'job-id', 'delivery', 'timestamp', 'signature']) {
+      assert.ok(headers[`x-eavexa-${name}`]);
+      assert.equal(headers[`x-eavexa-${name}`], headers[`x-eakomadori-${name}`]);
+    }
 
     const payload = JSON.parse(body);
     assert.equal(payload.event, 'render.completed');
@@ -90,7 +96,7 @@ test('does not sign the body when no secret is configured', async () => {
 
     await notifier.notify(job_id, 'render.completed');
 
-    assert.equal(requests[0].headers['x-eavexa-signature'], undefined);
+    assert.equal(requests[0].headers['x-eakomadori-signature'], undefined);
   } finally {
     await close(server);
     await rm(dir, { recursive: true, force: true });

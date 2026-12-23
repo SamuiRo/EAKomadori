@@ -1,12 +1,12 @@
 # Drafts → carousel (EANyra)
 
-EAVexa can render the carousel of a content draft kept in
+EAKomadori can render the carousel of a content draft kept in
 [EANyra](https://github.com/SamuiRo/EANyra) and attach the result to that draft, so the
 visual lives on the draft card instead of in a separate folder.
 
 A draft's **media plan** (`draft_get().media`) is an ordered list of
 `{ position, kind, description, status, file }`. Every item with `kind: "slide"` is one
-carousel page; its `description` is the text on the slide. EAVexa renders all slides of a
+carousel page; its `description` is the text on the slide. EAKomadori renders all slides of a
 draft into **one PDF** (1080×1350 pt with `post_portrait`, see
 [api.md](api.md#post-v1render)) plus **one PNG preview per page**. The PDF is **flat** —
 each page one picture of its slide — because these PDFs go to LinkedIn, which drops the
@@ -19,9 +19,9 @@ There are two ways in — pick by who drives the flow:
 
 | Who calls | How | Writes to EANyra |
 | --- | --- | --- |
-| You / an agent at the terminal | `eavexa draft <id>` (MCP client) | Yes, via `draft_update` |
-| EANyra itself (a UI button, an MCP tool) | `POST /v1/drafts/carousel` on `eavexa serve` | No — EANyra saves the returned `media` |
-| Offline / scripted | `eavexa draft --from-file draft.json` | No — the result holds the `media` to save |
+| You / an agent at the terminal | `eakomadori draft <id>` (MCP client) | Yes, via `draft_update` |
+| EANyra itself (a UI button, an MCP tool) | `POST /v1/drafts/carousel` on `eakomadori serve` | No — EANyra saves the returned `media` |
+| Offline / scripted | `eakomadori draft --from-file draft.json` | No — the result holds the `media` to save |
 
 ## Slide text → template variables
 
@@ -41,10 +41,10 @@ The same rules apply to every way in. For slide *n* of *N*:
 Each slide is then validated against the template like any render — a missing required
 var or a too-long `TITLE` fails with the slide named (`slides[2]: …`).
 
-## `eavexa draft <id>`
+## `eakomadori draft <id>`
 
 ```bash
-eavexa draft 21 -t starlith_carousel
+eakomadori draft 21 -t starlith_carousel
 ```
 
 1. Reads the draft over EANyra's MCP endpoint (`draft_get`).
@@ -73,7 +73,7 @@ token in EANyra's settings, and set:
 | `DRAFT_CAROUSEL_TEMPLATE` | `example-carousel` | Template when `-t` is not given |
 | `DRAFT_OUTPUT_DIR` | — | [Output folder](#output-folder) for the PDF and previews |
 
-EAVexa talks MCP with plain `fetch` (initialize → `tools/call`), so no MCP SDK dependency.
+EAKomadori talks MCP with plain `fetch` (initialize → `tools/call`), so no MCP SDK dependency.
 
 ## `POST /v1/drafts/carousel`
 
@@ -102,33 +102,33 @@ For EANyra (or n8n) to call with a draft it already holds:
 `document_file` is a fetchable link to the PDF (a job record is stored for it, as for any
 sync render); the slide `file`s are the preview paths (`OUTPUT_DIR_ALIAS`-translated).
 With an output folder (`out_dir`, or `DRAFT_OUTPUT_DIR` on the server) `document_file` is
-the PDF's path in that folder instead. EAVexa does not write to EANyra from this route —
+the PDF's path in that folder instead. EAKomadori does not write to EANyra from this route —
 the caller saves `media`.
 
 ## Output folder
 
 By default the files go to `OUTPUT_DIR/drafts/draft_<id>/`. To put them where the draft's
 owner can serve them — typically EANyra's media folder, so the draft card can show the
-previews and the PDF — give EAVexa a folder. The PDF and previews then go **straight into
+previews and the PDF — give EAKomadori a folder. The PDF and previews then go **straight into
 that folder** (`draft_<id>.pdf`, `draft_<id>-01.png`, …; the names already carry the draft
 id) and the media plan gets their **full paths** there, as does `document_file`.
 
 | Way | Where | Wins over |
 | --- | --- | --- |
-| `--out-dir <dir>` | `eavexa draft` (relative → from the current folder) | `DRAFT_OUTPUT_DIR` |
+| `--out-dir <dir>` | `eakomadori draft` (relative → from the current folder) | `DRAFT_OUTPUT_DIR` |
 | `"out_dir": "<abs dir>"` | `POST /v1/drafts/carousel` body (must be absolute) | `DRAFT_OUTPUT_DIR` |
-| `DRAFT_OUTPUT_DIR` | environment of `eavexa draft` / `eavexa serve` (relative → from the cwd) | the default |
+| `DRAFT_OUTPUT_DIR` | environment of `eakomadori draft` / `eakomadori serve` (relative → from the cwd) | the default |
 
 `-o path.pdf` (one exact file) cannot be combined with `--out-dir` and also ignores
 `DRAFT_OUTPUT_DIR`. The folder is created if missing. As with every render, each file gets
 a `<file>.meta.json` sidecar next to it. If the folder is inside `OUTPUT_DIR` and
 `OUTPUT_DIR_ALIAS` is set, the paths are alias-translated like any other result path.
 
-EAVexa knows nothing about EANyra's folder layout — it only writes where it is told.
+EAKomadori knows nothing about EANyra's folder layout — it only writes where it is told.
 Which folders EANyra serves on the card is EANyra's own setting. Note that `out_dir` in
 the HTTP body lets any caller with the API key choose where on the server files are
-written (the same reach `output.dir` on `/v1/render` already has) — keep `eavexa serve`
-behind `EAVEXA_API_KEY` when it is reachable by anything but EANyra.
+written (the same reach `output.dir` on `/v1/render` already has) — keep `eakomadori serve`
+behind `EAKOMADORI_API_KEY` when it is reachable by anything but EANyra.
 
 ## What the EANyra side needs
 
@@ -137,4 +137,4 @@ Works today with EANyra ≥ 5.6.0 (media plan) served with its MCP endpoint
 them, point the [output folder](#output-folder) at a folder EANyra serves files from. For the PDF itself to show
 on the draft card, EANyra needs a draft-level `document_file` (path or URL): accepted by
 `draft_update` (and `draft_create`), returned by `draft_get`, shown as a link on the card.
-EAVexa sends it automatically as soon as `draft_update` declares that field.
+EAKomadori sends it automatically as soon as `draft_update` declares that field.

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import path from 'path';
 import os from 'os';
 import { fileURLToPath } from 'url';
+import { read_renamed_env, describe_legacy_env } from './legacy_names.js';
 
 export const __dirname  = path.dirname(fileURLToPath(import.meta.url));
 
@@ -80,10 +81,14 @@ export const WEBHOOK_ALLOWED_HOSTS = process.env.WEBHOOK_ALLOWED_HOSTS
 
 // ─── HTTP server ─────────────────────────────────────────────────────────────
 
-export const EAVEXA_PORT   = Number(process.env.EAVEXA_PORT ?? 8123);
-export const EAVEXA_HOST   = process.env.EAVEXA_HOST ?? '127.0.0.1';
-export const EAVEXA_API_KEY = process.env.EAVEXA_API_KEY ?? null;
-export const EAVEXA_PUBLIC_URL = process.env.EAVEXA_PUBLIC_URL ?? null;
+// Each also answers to its old EAVEXA_* name (see legacy_names.js)
+export const EAKOMADORI_PORT       = Number(read_renamed_env(process.env, 'PORT') ?? 8123);
+export const EAKOMADORI_HOST       = read_renamed_env(process.env, 'HOST') ?? process.env.DEFAULT_HOST ?? '127.0.0.1';
+export const EAKOMADORI_API_KEY    = read_renamed_env(process.env, 'API_KEY');
+export const EAKOMADORI_PUBLIC_URL = read_renamed_env(process.env, 'PUBLIC_URL');
+
+// Old names still in use, ready to print (never holds a value)
+export const LEGACY_ENV_NOTICES    = describe_legacy_env(process.env);
 
 export const MAX_BODY_MB       = Number(process.env.MAX_BODY_MB ?? 10);
 export const SHUTDOWN_GRACE_MS = Number(process.env.SHUTDOWN_GRACE_MS ?? 30000);
@@ -92,7 +97,7 @@ export const RESULT_TOKEN_SECRET = process.env.RESULT_TOKEN_SECRET ?? null;
 
 // ─── EANyra (draft → carousel flow) ──────────────────────────────────────────
 
-// `eavexa draft <id>` reads a draft's media plan from EANyra's MCP endpoint
+// `eakomadori draft <id>` reads a draft's media plan from EANyra's MCP endpoint
 // (`npm run serve -- --mcp` in EANyra) and writes the rendered files back to it.
 export const EANYRA_MCP_URL          = process.env.EANYRA_MCP_URL ?? 'http://127.0.0.1:4450/mcp';
 export const EANYRA_MCP_TOKEN        = process.env.EANYRA_MCP_TOKEN ?? null;

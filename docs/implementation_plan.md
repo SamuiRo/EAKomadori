@@ -1,4 +1,4 @@
-# EAVexa — Implementation Plan (CLI + HTTP + Webhooks + Template Registry)
+# EAKomadori — Implementation Plan (CLI + HTTP + Webhooks + Template Registry)
 
 > Технічна специфікація під реалізацію.
 > Аналіз «чому саме так» — у [pipeline_integration_plan.md](./pipeline_integration_plan.md).
@@ -17,9 +17,9 @@
 
 ```text
    CLI                    HTTP API                jobs.json (legacy)
-   eavexa render          POST /v1/render         npm start
-   eavexa batch           POST /v1/jobs
-   eavexa serve           GET  /v1/templates
+   eakomadori render          POST /v1/render         npm start
+   eakomadori batch           POST /v1/jobs
+   eakomadori serve           GET  /v1/templates
         │                      │                        │
         └──────────────────────┼────────────────────────┘
                                ▼
@@ -36,7 +36,7 @@
 ```
 
 **Наслідок, який визначає структуру коду:** `JobStore` і `WebhookNotifier` живуть у `core/`,
-а не в `server/`. Тоді `eavexa render --callback-url …` з cron-а працює точно так само, як
+а не в `server/`. Тоді `eakomadori render --callback-url …` з cron-а працює точно так само, як
 HTTP-запит з n8n. Один код доставки, одна поведінка, один набір тестів.
 
 ---
@@ -62,7 +62,7 @@ HTTP-запит з n8n. Один код доставки, одна поведі�
 templates/story_pricing_pro/
   template.json      # маніфест (опційний, але дуже бажаний)
   template.html      # entry
-  preview.png        # опційно; генерується `eavexa templates preview`
+  preview.png        # опційно; генерується `eakomadori templates preview`
   fonts/  images/    # локальні ассети
 ```
 
@@ -161,7 +161,7 @@ export default class TemplateRegistry {
   "output":   { "type": "binary", "filename": "promo.png" },
   "options":  { "timeout_ms": 60000, "settle_ms": 200 },
 
-  "callback_url":     "http://n8n:5678/webhook/eavexa-done",   // ← наявність = async
+  "callback_url":     "http://n8n:5678/webhook/eakomadori-done",   // ← наявність = async
   "callback_headers": { "Authorization": "Bearer …" },
   "callback_include": "meta",                                   // meta | base64
   "metadata":         { "row_id": 42 }                          // ехо назад у webhook
@@ -190,7 +190,7 @@ export default class TemplateRegistry {
   "estimate_ms": 18000,
   "poll_url":   "/v1/jobs/j_01JB2K7QW8ZC3M",
   "result_url": "/v1/jobs/j_01JB2K7QW8ZC3M/result",
-  "callback_url": "http://n8n:5678/webhook/eavexa-done"
+  "callback_url": "http://n8n:5678/webhook/eakomadori-done"
 }
 ```
 
@@ -257,7 +257,7 @@ Query-параметри перекривають: `?format=story&type=base64&ca
     "width": 2160, "height": 3840, "dpr": 2,
     "duration": 5, "fps": 30, "frames": 150,
     "duration_ms": 18422,
-    "result_url": "http://eavexa:8080/v1/jobs/j_01JB2K7QW8ZC3M/result",
+    "result_url": "http://eakomadori:8080/v1/jobs/j_01JB2K7QW8ZC3M/result",
     "expires_at": "2026-07-25T11:00:21.400Z",
     "data": null                          // base64, лише при callback_include:"base64"
   },
@@ -276,12 +276,12 @@ Query-параметри перекривають: `?format=story&type=base64&ca
 
 ```text
 Content-Type:        application/json
-User-Agent:          EAVexa/2.0
-X-EAVexa-Event:      render.completed
-X-EAVexa-Job-Id:     j_01JB2K7QW8ZC3M
-X-EAVexa-Delivery:   d_01JB2K8T…
-X-EAVexa-Timestamp:  1785060021
-X-EAVexa-Signature:  sha256=9f86d081884c7d65…
+User-Agent:          EAKomadori/2.0
+X-EAKomadori-Event:      render.completed
+X-EAKomadori-Job-Id:     j_01JB2K7QW8ZC3M
+X-EAKomadori-Delivery:   d_01JB2K8T…
+X-EAKomadori-Timestamp:  1785060021
+X-EAKomadori-Signature:  sha256=9f86d081884c7d65…
 ```
 
 Підпис: `HMAC-SHA256(secret, "<timestamp>.<raw_body>")`, `secret` = `WEBHOOK_SECRET`.
@@ -292,10 +292,10 @@ Timestamp у базі підпису — захист від replay (одерж�
 
 ```js
 const crypto = require('crypto');
-const ts   = $input.first().headers['x-eavexa-timestamp'];
-const sig  = $input.first().headers['x-eavexa-signature'];
+const ts   = $input.first().headers['x-eakomadori-timestamp'];
+const sig  = $input.first().headers['x-eakomadori-signature'];
 const body = JSON.stringify($input.first().json);
-const mine = 'sha256=' + crypto.createHmac('sha256', $env.EAVEXA_WEBHOOK_SECRET)
+const mine = 'sha256=' + crypto.createHmac('sha256', $env.EAKOMADORI_WEBHOOK_SECRET)
   .update(`${ts}.${body}`).digest('hex');
 if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(mine))) throw new Error('bad signature');
 ```
@@ -330,7 +330,7 @@ if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(mine))) throw new Erro
 - `WEBHOOK_ALLOW_PRIVATE` — **дефолт `true`** (сервіс задуманий як internal-only за API-ключем),
 - `WEBHOOK_ALLOWED_HOSTS` — опційний whitelist; якщо заданий, діє строго,
 - завжди блокуються: `file:`, `ftp:`, метадані хмар (`169.254.169.254`), `localhost:<порт самого сервісу>`,
-- у `docs/deployment.md` — явне попередження не виставляти EAVexa у публічний інтернет без whitelist.
+- у `docs/deployment.md` — явне попередження не виставляти EAKomadori у публічний інтернет без whitelist.
 
 Це усвідомлений компроміс, і його треба задокументувати, а не робити тихо.
 
@@ -341,34 +341,34 @@ if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(mine))) throw new Erro
 ### 4.1 Команди
 
 ```bash
-eavexa render      [опції]         # один рендер
-eavexa batch       [--jobs f.json] # поточний jobs.json-режим
-eavexa templates   <list|show|preview|validate|new>
-eavexa serve       [--port 8080]
-eavexa formats
-eavexa jobs        <list|show|cancel>   # проти локального JobStore або віддаленого API
-eavexa doctor                          # діагностика оточення
+eakomadori render      [опції]         # один рендер
+eakomadori batch       [--jobs f.json] # поточний jobs.json-режим
+eakomadori templates   <list|show|preview|validate|new>
+eakomadori serve       [--port 8080]
+eakomadori formats
+eakomadori jobs        <list|show|cancel>   # проти локального JobStore або віддаленого API
+eakomadori doctor                          # діагностика оточення
 ```
 
-### 4.2 `eavexa render`
+### 4.2 `eakomadori render`
 
 ```bash
 # зі вбудованого шаблону
-eavexa render -t story_pricing_pro --var TITLE="Launch week" --var PRICE='$29' -o ./out.png
+eakomadori render -t story_pricing_pro --var TITLE="Launch week" --var PRICE='$29' -o ./out.png
 
 # з файлу / з stdin / у stdout
-eavexa render --file ./my.html --format story -o ./out.png
-cat my.html | eavexa render --stdin --format story -o - > out.png
+eakomadori render --file ./my.html --format story -o ./out.png
+cat my.html | eakomadori render --stdin --format story -o - > out.png
 
 # JSON-запит на stdin — той самий контракт, що в HTTP
-echo '{"template":{"name":"story_faq"},"format":"story"}' | eavexa render --request - --json
+echo '{"template":{"name":"story_faq"},"format":"story"}' | eakomadori render --request - --json
 
 # відео + webhook (той самий notifier, що в сервері)
-eavexa render -t promo --video-duration 8 --fps 30 -o ./promo.mp4 \
+eakomadori render -t promo --video-duration 8 --fps 30 -o ./promo.mp4 \
   --callback-url http://n8n:5678/webhook/done
 
 # розробка шаблонів
-eavexa render -t story_faq --watch --open      # ре-рендер при зміні файлу
+eakomadori render -t story_faq --watch --open      # ре-рендер при зміні файлу
 ```
 
 | Прапорець | Опис |
@@ -402,20 +402,20 @@ eavexa render -t story_faq --watch --open      # ре-рендер при змі
 | `1` | рендер провалився (`PAGE_ERROR`, `ENCODE_FAILED`) |
 | `2` | некоректний вхід (`INVALID_REQUEST`, `TEMPLATE_NOT_FOUND`, `UNKNOWN_FORMAT`) |
 | `3` | таймаут |
-| `4` | відсутня залежність (Chromium/FFmpeg) — `eavexa doctor` підкаже |
+| `4` | відсутня залежність (Chromium/FFmpeg) — `eakomadori doctor` підкаже |
 | `5` | рендер ок, але доставка webhook провалилась остаточно |
 
-### 4.5 `eavexa templates`
+### 4.5 `eakomadori templates`
 
 ```bash
-eavexa templates list --json          # → [{name,title,kind,vars_count,source}]
-eavexa templates show story_faq       # маніфест + таблиця змінних
-eavexa templates preview story_faq -o ./preview.png
-eavexa templates validate             # усі маніфести + наявність entry/ассетів
-eavexa templates new my_story --from story_faq    # скафолд із template.json
+eakomadori templates list --json          # → [{name,title,kind,vars_count,source}]
+eakomadori templates show story_faq       # маніфест + таблиця змінних
+eakomadori templates preview story_faq -o ./preview.png
+eakomadori templates validate             # усі маніфести + наявність entry/ассетів
+eakomadori templates new my_story --from story_faq    # скафолд із template.json
 ```
 
-### 4.6 `eavexa doctor`
+### 4.6 `eakomadori doctor`
 
 Перевіряє: версію Node, наявність Chromium (і чи `CHROME_PATH` валідний), FFmpeg і його кодеки
 (`libx264`, `libvpx-vp9`), права на `TMP_DIR`, доступність `TEMPLATES_DIR`, вільне місце,
@@ -535,9 +535,9 @@ export default class WebhookNotifier {
 
 | Змінна | Дефолт | Опис |
 | --- | --- | --- |
-| `EAVEXA_PORT` / `EAVEXA_HOST` | `8080` / `0.0.0.0` | HTTP |
-| `EAVEXA_API_KEY` | — | якщо задано, вимагається `X-API-Key` |
-| `EAVEXA_PUBLIC_URL` | — | база для `result_url` у webhook (обов'язково в Docker) |
+| `EAKOMADORI_PORT` / `EAKOMADORI_HOST` | `8080` / `0.0.0.0` | HTTP |
+| `EAKOMADORI_API_KEY` | — | якщо задано, вимагається `X-API-Key` |
+| `EAKOMADORI_PUBLIC_URL` | — | база для `result_url` у webhook (обов'язково в Docker) |
 | `TEMPLATES_DIR` | `data/templates` | користувацькі шаблони |
 | `BUILTIN_TEMPLATES_DIR` | `templates` | вбудовані |
 | `RENDER_CONCURRENCY` / `VIDEO_CONCURRENCY` | `3` / `1` | смуги черги |
@@ -604,7 +604,7 @@ export default class WebhookNotifier {
 - [ ] `RenderService.submit()` + оновлення прогресу
 - [ ] відновлення після рестарту (`running` → `failed` + webhook)
 - [ ] `--callback-url` у CLI (той самий notifier)
-- [ ] `eavexa jobs list|show|cancel`
+- [ ] `eakomadori jobs list|show|cancel`
 - [ ] тести: ретраї на 5xx, зупинка на 4xx, підпис, відновлення
 
 ### Крок 4 — HTTP (1.5 д)
@@ -615,13 +615,13 @@ export default class WebhookNotifier {
 - [ ] `/v1/templates`, `/v1/templates/:name`, `/preview`, `/:name/render`
 - [ ] `/v1/formats`, `/healthz`, `/readyz`, `/v1/version`
 - [ ] `Idempotency-Key`
-- [ ] `eavexa serve`
+- [ ] `eakomadori serve`
 - [ ] `docs/api.md` + `openapi.yaml`
 
 ### Крок 5 — Docker + n8n (0.5–1 д)
 
 - [ ] `Dockerfile` на `mcr.microsoft.com/playwright`
-- [ ] `docker-compose.yml`: eavexa + n8n, `shm_size: 1g`, `init: true`, том `/templates`
+- [ ] `docker-compose.yml`: eakomadori + n8n, `shm_size: 1g`, `init: true`, том `/templates`
 - [ ] healthcheck, non-root
 - [ ] `docs/n8n.md` + готовий workflow-JSON для імпорту
 - [ ] `docs/deployment.md` (включно з застереженням про довільний HTML і публічний доступ)
@@ -673,6 +673,6 @@ export default class WebhookNotifier {
 | # | Питання | Рішення |
 | --- | --- | --- |
 | Р1 | Мережеві шрифти в шаблонах | обидва режими рівноправні; додаємо таймаути, `--offline`, діагностику ассетів |
-| Р2 | `result_url` та робота без Docker | storage ≠ delivery; `EAVEXA_PUBLIC_URL` **не обов'язкова** (фолбек на `Host`); bare metal — базовий сценарій |
+| Р2 | `result_url` та робота без Docker | storage ≠ delivery; `EAKOMADORI_PUBLIC_URL` **не обов'язкова** (фолбек на `Host`); bare metal — базовий сценарій |
 | Р3 | TTL артефактів | за замовчуванням **зберігаємо назавжди** (`RETENTION_MODE=keep`); TTL опційний |
 | Р4 | Великі файли в n8n | байти не йдуть через тіло webhook; чотири стратегії — `url` / `path` / `s3` / `push` |

@@ -18,6 +18,6 @@
     "PAGE": "03",
     "TOTAL": "03",
     "TITLE": "No manual stitching",
-    "BODY": "<p>eavexa render -t example-carousel --slides slides.json -o carousel.pdf</p>"
+    "BODY": "<p>eakomadori render -t example-carousel --slides slides.json -o carousel.pdf</p>"
   }
 ]

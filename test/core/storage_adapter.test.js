@@ -8,7 +8,7 @@ import { tmpdir } from 'os';
 import StorageAdapter from '../../src/core/storage_adapter.js';
 
 test('put() writes atomically to an explicit dir, with checksum and meta.json', async () => {
-  const output_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-storage-'));
+  const output_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-storage-'));
 
   try {
     const storage = new StorageAdapter({ output_dir });
@@ -32,7 +32,7 @@ test('put() writes atomically to an explicit dir, with checksum and meta.json', 
 });
 
 test('put() without an explicit dir falls back to a dated/job_id layout', async () => {
-  const output_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-storage-'));
+  const output_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-storage-'));
 
   try {
     const storage = new StorageAdapter({ output_dir });
@@ -46,8 +46,8 @@ test('put() without an explicit dir falls back to a dated/job_id layout', async 
 });
 
 test('finalize() adopts an already-written temp file and computes its checksum', async () => {
-  const output_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-storage-out-'));
-  const temp_dir    = await mkdtemp(path.join(tmpdir(), 'eavexa-storage-tmp-'));
+  const output_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-storage-out-'));
+  const temp_dir    = await mkdtemp(path.join(tmpdir(), 'eakomadori-storage-tmp-'));
 
   try {
     const temp_path = path.join(temp_dir, 'encoded.mp4');

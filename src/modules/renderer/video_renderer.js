@@ -2,6 +2,7 @@ import { mkdir, rm } from 'fs/promises';
 import path                from 'path';
 import { chromium }        from 'playwright';
 import { CHROME_PATH, NETWORK_TIMEOUT_MS, FONT_TIMEOUT_MS, VIDEO_TAG_TIMEOUT_MS } from '../../config/app_config.js';
+import { VIDEO_SKIP_SELECTOR, FRAME_CSS_PREFIXES, FRAME_HOOKS, TMP_FRAMES_PREFIX } from '../../config/legacy_names.js';
 import { build_render_options } from '../../config/render_config.js';
 import { build_launch_args, resolve_executable_path, prime_local_file_origin } from '../../shared/chromium.js';
 import { inject_base_url, inject_font_preloads } from '../../shared/html_template.js';
@@ -197,14 +198,14 @@ export default class VideoRenderer {
    * Pause and mute every <video> element (playback is driven per-frame by
    * _seek_frame, not real time) and wait for readyState HAVE_METADATA so
    * `duration` is known before the frame loop starts. Elements marked
-   * `data-eavexa-skip` are left alone for templates with custom video control.
+   * `data-eakomadori-skip` are left alone for templates with custom video control.
    */
   async _prepare_videos(page) {
     let timed_out = false;
 
-    await page.evaluate(() => {
+    await page.evaluate(skip_selector => {
       for (const video of document.querySelectorAll('video')) {
-        if (video.hasAttribute('data-eavexa-skip')) continue;
+        if (video.matches(skip_selector)) continue;
 
         video.pause();
         video.muted = true;
@@ -219,17 +220,17 @@ export default class VideoRenderer {
           video.load();
         }
       }
-    });
+    }, VIDEO_SKIP_SELECTOR);
 
     await Promise.race([
-      page.evaluate(() => Promise.all(
+      page.evaluate(skip_selector => Promise.all(
         Array.from(document.querySelectorAll('video'))
-          .filter(video => !video.hasAttribute('data-eavexa-skip'))
+          .filter(video => !video.matches(skip_selector))
           .map(video => (video.readyState >= 1 ? null : new Promise(resolve => {
             video.addEventListener('loadedmetadata', resolve, { once: true });
             video.addEventListener('error', resolve, { once: true });
           }))),
-      )),
+      ), VIDEO_SKIP_SELECTOR),
       sleep(this.video_timeout_ms).then(() => { timed_out = true; }),
     ]);
 
@@ -243,7 +244,7 @@ export default class VideoRenderer {
     const output_name = path.basename(output_path, path.extname(output_path));
     const dir_name    = video_options.keep_frames
       ? `${output_name}_frames`
-      : `.eavexa_${output_name}_frames_${Date.now()}`;
+      : `${TMP_FRAMES_PREFIX}${output_name}_frames_${Date.now()}`;
     const frames_dir  = path.join(output_dir, dir_name);
 
     await rm(frames_dir, { recursive: true, force: true });
@@ -253,13 +254,15 @@ export default class VideoRenderer {
   }
 
   async _seek_frame(page, frame_state) {
-    const result = await page.evaluate(async ({ state, video_seek_timeout_ms }) => {
+    const result = await page.evaluate(async ({ state, video_seek_timeout_ms, skip_selector, css_prefixes, hooks }) => {
       const root = document.documentElement;
 
-      root.style.setProperty('--eavexa-time', `${state.time_s}s`);
-      root.style.setProperty('--eavexa-time-ms', `${state.time_ms}ms`);
-      root.style.setProperty('--eavexa-progress', String(state.progress));
-      root.style.setProperty('--eavexa-frame', String(state.frame));
+      for (const prefix of css_prefixes) {
+        root.style.setProperty(`${prefix}time`, `${state.time_s}s`);
+        root.style.setProperty(`${prefix}time-ms`, `${state.time_ms}ms`);
+        root.style.setProperty(`${prefix}progress`, String(state.progress));
+        root.style.setProperty(`${prefix}frame`, String(state.frame));
+      }
 
       let failed_animation_count = 0;
 
@@ -279,7 +282,7 @@ export default class VideoRenderer {
       // to duration/(total-1) and lands the final frame exactly on `duration`,
       // so a clip as long as the render would wrap back to its first frame.
       const videos = Array.from(document.querySelectorAll('video'))
-        .filter(video => !video.hasAttribute('data-eavexa-skip'));
+        .filter(video => !video.matches(skip_selector));
       let failed_video_seek_count = 0;
 
       await Promise.all(videos.map(video => new Promise(resolve => {
@@ -310,12 +313,17 @@ export default class VideoRenderer {
         video.currentTime = target;
       })));
 
-      if (typeof window.eavexa_render_frame === 'function') {
-        await window.eavexa_render_frame(state);
-      }
+      const hook = hooks.find(name => typeof window[name] === 'function');
+      if (hook) await window[hook](state);
 
       return { failed_animation_count, failed_video_seek_count };
-    }, { state: frame_state, video_seek_timeout_ms: this.video_seek_timeout_ms });
+    }, {
+      state:                 frame_state,
+      video_seek_timeout_ms: this.video_seek_timeout_ms,
+      skip_selector:         VIDEO_SKIP_SELECTOR,
+      css_prefixes:          FRAME_CSS_PREFIXES,
+      hooks:                 FRAME_HOOKS,
+    });
 
     if (result.failed_animation_count > 0 && frame_state.frame === 0) {
       log({ level: 'warn', msg: `Skipped ${result.failed_animation_count} unsupported animation timeline(s)` });

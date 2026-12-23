@@ -25,7 +25,7 @@ describe('render_service_pdf', () => {
   let slides;
 
   before(async () => {
-    output_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-render-pdf-out-'));
+    output_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-render-pdf-out-'));
     registry   = new TemplateRegistry({ builtin_dir: BUILTIN_DIR, user_dir: null });
     service    = new RenderService({
       registry,

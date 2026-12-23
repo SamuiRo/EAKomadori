@@ -17,7 +17,7 @@
       "description": "The one dominant line of the slide", "example": "Render carousels straight to PDF", "max_length": 120 },
     { "name": "BODY", "type": "html", "required": false, "default": "",
       "description": "Supporting text: <p> paragraphs or a <ul> list" },
-    { "name": "FOOTER", "type": "string", "required": false, "default": "eavexa",
+    { "name": "FOOTER", "type": "string", "required": false, "default": "eakomadori",
       "description": "Small line at the bottom of the slide" }
   ],
   "tags": ["example", "carousel", "pdf", "linkedin", "en"]

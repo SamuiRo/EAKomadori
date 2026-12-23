@@ -1,4 +1,4 @@
-# EAVexa 2.0 — Специфікація
+# EAKomadori 2.0 — Специфікація
 
 > Повний опис того, як має працювати система. Документ для реалізації.
 > Об'єднує та замінює: [pipeline_integration_plan.md](./pipeline_integration_plan.md) (аналіз),
@@ -11,7 +11,7 @@
 
 1. **Одне ядро, три фронти.** CLI, HTTP і legacy `jobs.json` — рівноправні адаптери над
    `RenderService`. Жодної логіки рендеру поза ядром.
-2. **Працює з коробки.** `npm i && npx playwright install chromium && npx eavexa render …` —
+2. **Працює з коробки.** `npm i && npx playwright install chromium && npx eakomadori render …` —
    нуль обов'язкових змінних оточення. Кожна змінна має робочий дефолт.
 3. **Артефакти зберігаються назавжди** (`RETENTION_MODE=keep`). Видалення — тільки явна дія.
 4. **Файл на диску є завжди.** Тому результат завжди містить і `path`, і `url` — споживач
@@ -28,22 +28,22 @@
 ### 2.1 Bare metal — основний сценарій
 
 ```bash
-git clone … && cd EAVexa
+git clone … && cd EAKomadori
 npm ci
 npx playwright install chromium        # ~180 МБ, один раз
-npx eavexa doctor                      # перевірка оточення
+npx eakomadori doctor                      # перевірка оточення
 ```
 
 Разовий рендер:
 
 ```bash
-npx eavexa render -t story_pricing_pro --var TITLE="Launch week" -o ./out.png
+npx eakomadori render -t story_pricing_pro --var TITLE="Launch week" -o ./out.png
 ```
 
 Сервер:
 
 ```bash
-npx eavexa serve                       # http://localhost:8123
+npx eakomadori serve                       # http://localhost:8123
 ```
 
 Нічого більше не потрібно: `data/` створюється лениво, `OUTPUT_DIR` за замовчуванням
@@ -59,7 +59,7 @@ npx eavexa serve                       # http://localhost:8123
 | --- | --- |
 | Linux | `systemd` unit (приклад у `docs/deployment.md`) |
 | Windows | NSSM або Task Scheduler «At startup» |
-| будь-яка | `pm2 start npx --name eavexa -- eavexa serve` |
+| будь-яка | `pm2 start npx --name eakomadori -- eakomadori serve` |
 
 ### 2.2 n8n на тій самій машині
 
@@ -67,11 +67,11 @@ npx eavexa serve                       # http://localhost:8123
 передач бінарників:
 
 ```text
-EAVexa:  OUTPUT_DIR = S:\Daedalus\Aureum\EAVexa\data\outputs
+EAKomadori:  OUTPUT_DIR = C:\apps\eakomadori\data\outputs
 n8n:     нода "Read/Write Files from Disk" ← {{ $json.result.path }}
 ```
 
-Умова — n8n має право читати цю директорію. Якщо n8n у Docker Desktop, а EAVexa на хості,
+Умова — n8n має право читати цю директорію. Якщо n8n у Docker Desktop, а EAKomadori на хості,
 директорію треба змонтувати і виставити `OUTPUT_DIR_ALIAS` (§10).
 
 ### 2.3 Docker
@@ -85,7 +85,7 @@ n8n:     нода "Read/Write Files from Disk" ← {{ $json.result.path }}
 ## 3. Розкладка на диску
 
 ```text
-EAVexa/
+EAKomadori/
   templates/                          # вбудовані шаблони (в git, їдуть з додатком)
     story_pricing_pro/
       template.json
@@ -138,7 +138,7 @@ EAVexa/
 ```
 
 **Критичне правило розміщення:** `JobStore` і `WebhookNotifier` — у `core/`, не в `server/`.
-Тоді `eavexa render --callback-url …` з планувальника поводиться **точно так само**, як
+Тоді `eakomadori render --callback-url …` з планувальника поводиться **точно так само**, як
 HTTP-запит з n8n: один код доставки, одні ретраї, одні тести.
 
 ### 4.1 Дерево файлів
@@ -518,7 +518,7 @@ checksum, path, local_path }`, порожній без `pdf.previews: true`). Д
 
 ## 7. HTTP API
 
-Базовий шлях `/v1`. Автентифікація: `X-API-Key`, якщо задано `EAVEXA_API_KEY` (інакше
+Базовий шлях `/v1`. Автентифікація: `X-API-Key`, якщо задано `EAKOMADORI_API_KEY` (інакше
 відкрито — прийнятно для localhost, задокументовано в `deployment.md`).
 Кожна відповідь має `X-Request-Id`.
 
@@ -537,7 +537,7 @@ checksum, path, local_path }`, порожній без `pdf.previews: true`). Д
 | GET | `/v1/templates/:name` | маніфест зі схемою змінних |
 | GET | `/v1/templates/:name/preview` | PNG-прев'ю (кешоване) |
 | GET | `/v1/formats` | пресети форматів |
-| GET | `/v1/version` | версії EAVexa / Playwright / Chromium / FFmpeg |
+| GET | `/v1/version` | версії EAKomadori / Playwright / Chromium / FFmpeg |
 | GET | `/healthz` `/readyz` | liveness / readiness |
 
 ### 7.2 `POST /v1/render`
@@ -550,7 +550,7 @@ checksum, path, local_path }`, порожній без `pdf.previews: true`). Д
   "video":    { "duration": 5, "fps": 30, "crf": 18 },
   "output":   { "type": "binary", "filename": "promo.mp4", "dir": "campaign_42" },
   "options":  { "timeout_ms": 60000, "offline": false, "strict_assets": false },
-  "callback_url":     "http://localhost:5678/webhook/eavexa-done",
+  "callback_url":     "http://localhost:5678/webhook/eakomadori-done",
   "callback_headers": { "Authorization": "Bearer …" },
   "metadata":         { "row_id": 42 },
   "mode":             "async"
@@ -564,8 +564,8 @@ checksum, path, local_path }`, порожній без `pdf.previews: true`). Д
 | `binary` *(дефолт sync)* | сирі байти + заголовки | трактується як звичайний результат |
 | `base64` | JSON з `data` | у webhook, якщо `bytes < CALLBACK_INLINE_MAX_BYTES`, інакше авто-деградація до посилання + `"downgraded_from":"base64"` |
 | `url` / `path` | JSON без байтів | — (обидва поля і так завжди є) |
-| `s3` | JSON з presigned URL | EAVexa вивантажує сам |
-| `push` | JSON зі статусом доставки | EAVexa постить multipart на вказаний ендпоїнт |
+| `s3` | JSON з presigned URL | EAKomadori вивантажує сам |
+| `push` | JSON зі статусом доставки | EAKomadori постить multipart на вказаний ендпоїнт |
 
 **200 (sync, `binary`)** — тіло = байти, заголовки:
 
@@ -709,11 +709,11 @@ Query перекриває: `?format=story&type=base64&mode=async&callback_url=�
 ### 8.2 Заголовки та підпис
 
 ```text
-X-EAVexa-Event:     render.completed
-X-EAVexa-Job-Id:    j_01JB2K7QW8ZC3M
-X-EAVexa-Delivery:  d_01JB2K8T…
-X-EAVexa-Timestamp: 1785060021
-X-EAVexa-Signature: sha256=<hmac>
+X-EAKomadori-Event:     render.completed
+X-EAKomadori-Job-Id:    j_01JB2K7QW8ZC3M
+X-EAKomadori-Delivery:  d_01JB2K8T…
+X-EAKomadori-Timestamp: 1785060021
+X-EAKomadori-Signature: sha256=<hmac>
 ```
 
 `HMAC-SHA256(WEBHOOK_SECRET, "<timestamp>.<raw_body>")` — timestamp у базі підпису захищає
@@ -822,9 +822,9 @@ templates/story_pricing_pro/
 | `JOB_STORE_DIR` | `data/jobs` | записи джобів |
 | `TMP_DIR` | `os.tmpdir()` | кадри відео |
 | **Сервер** | | |
-| `EAVEXA_PORT` / `EAVEXA_HOST` | `8123` / `127.0.0.1` | HTTP |
-| `EAVEXA_API_KEY` | `null` | якщо задано — потрібен `X-API-Key` |
-| `EAVEXA_PUBLIC_URL` | `null` | інакше — з `X-Forwarded-*` / `Host` |
+| `EAKOMADORI_PORT` / `EAKOMADORI_HOST` | `8123` / `127.0.0.1` | HTTP |
+| `EAKOMADORI_API_KEY` | `null` | якщо задано — потрібен `X-API-Key` |
+| `EAKOMADORI_PUBLIC_URL` | `null` | інакше — з `X-Forwarded-*` / `Host` |
 | `MAX_BODY_MB` | `10` | ліміт тіла |
 | `SHUTDOWN_GRACE_MS` | `30000` | graceful shutdown |
 | `IDEMPOTENCY_TTL_MS` | `600000` | вікно `Idempotency-Key` |
@@ -874,25 +874,25 @@ templates/story_pricing_pro/
 ### 11.1 Команди
 
 ```bash
-eavexa render     [опції]                    # один рендер
-eavexa batch      [--jobs data/jobs.json]    # legacy-режим
-eavexa serve      [--port 8123]
-eavexa templates  <list|show|preview|validate|new>
-eavexa jobs       <list|show|cancel|prune|stats>
-eavexa formats
-eavexa doctor
+eakomadori render     [опції]                    # один рендер
+eakomadori batch      [--jobs data/jobs.json]    # legacy-режим
+eakomadori serve      [--port 8123]
+eakomadori templates  <list|show|preview|validate|new>
+eakomadori jobs       <list|show|cancel|prune|stats>
+eakomadori formats
+eakomadori doctor
 ```
 
 ### 11.2 `render`
 
 ```bash
-eavexa render -t story_pricing_pro --var TITLE="Launch week" --var PRICE='$29' -o ./out.png
-eavexa render --file ./my.html --format story -o ./out.png
-cat my.html | eavexa render --stdin --format story -o - > out.png
-echo '{"template":{"name":"story_faq"},"format":"story"}' | eavexa render --request - --json
-eavexa render -t promo --video-duration 8 --fps 30 -o ./promo.mp4 \
+eakomadori render -t story_pricing_pro --var TITLE="Launch week" --var PRICE='$29' -o ./out.png
+eakomadori render --file ./my.html --format story -o ./out.png
+cat my.html | eakomadori render --stdin --format story -o - > out.png
+echo '{"template":{"name":"story_faq"},"format":"story"}' | eakomadori render --request - --json
+eakomadori render -t promo --video-duration 8 --fps 30 -o ./promo.mp4 \
               --callback-url http://localhost:5678/webhook/done
-eavexa render -t story_faq --watch --open       # ре-рендер при зміні файлу
+eakomadori render -t story_faq --watch --open       # ре-рендер при зміні файлу
 ```
 
 | Прапорець | Опис |
@@ -1017,7 +1017,7 @@ eavexa render -t story_faq --watch --open       # ре-рендер при зм�
 - [x] дисципліна stdout/stderr, `--json`, `-o -`, коди виходу
 - [x] `--watch`
 - [x] `docs/cli.md`
-- **Готово, коли:** `eavexa render … --json | jq` дає чистий JSON; **проєкт уже придатний до вжитку**.
+- **Готово, коли:** `eakomadori render … --json | jq` дає чистий JSON; **проєкт уже придатний до вжитку**.
 
 ### Крок 3 — Джоби та webhooks (1.5 д) ✅
 - [x] `job_store.js` (тільки `File` — `Memory`-варіант не знадобився: тести
@@ -1026,7 +1026,7 @@ eavexa render -t story_faq --watch --open       # ре-рендер при зм�
 - [x] `RenderService.submit()` + прогрес
 - [x] відновлення у `start()`
 - [x] `--callback-url` у CLI
-- [x] `eavexa jobs list|show|cancel|prune|stats`
+- [x] `eakomadori jobs list|show|cancel|prune|stats`
 - **Готово, коли:** вбити процес під час рендеру → після старту прилітає `render.failed`.
   Перевірено тестом, що імітує «осиротілий» джоб (`test/core/render_service_jobs.test.js`).
 - Відоме обмеження: `jobs cancel` перериває рендер лише в межах того самого
@@ -1038,14 +1038,14 @@ eavexa render -t story_faq --watch --open       # ре-рендер при зм�
 - [x] `/v1/render`, `/v1/jobs/*`, `/v1/templates/*`, `/v1/formats`, `/healthz`, `/readyz`
 - [x] стрімінг `/result` з `Range` і `ETag`
 - [x] `Idempotency-Key`, graceful shutdown
-- [x] `eavexa serve`
+- [x] `eakomadori serve`
 - [x] `docs/api.md` + `openapi.yaml`
 - **Готово, коли:** повний цикл з n8n на тій самій машині працює через `result.path`.
   Перевірено вручну (`curl` end-to-end: sync binary/JSON, async + webhook, `GET /result`
   з `Range`/`ETag`/`304`) і автотестами (`test/server/`, 30+ тестів).
 - Свідомі спрощення проти букви специфікації:
   - `/readyz` перевіряє лише насиченість черги (`QUEUE_MAX`), не живучість
-    Chromium/FFmpeg напряму — це вже покриває `eavexa doctor`, який може дозволити
+    Chromium/FFmpeg напряму — це вже покриває `eakomadori doctor`, який може дозволити
     собі спавнити процеси; `/readyz` викликається часто і має бути дешевим.
   - `GET /v1/templates/:name/preview` віддає статичний `preview.png` шаблону
     (як і описано в §9.1 — це вкладений asset, не рендер), а не рендерить/кешує
@@ -1058,13 +1058,13 @@ eavexa render -t story_faq --watch --open       # ре-рендер при зм�
 
 ### Крок 5 — Розгортання та документація (0.5–1 д) ✅
 - [x] `docs/deployment.md`: **спершу bare metal** (systemd / Windows service / pm2), потім Docker
-- [x] `Dockerfile` + `docker-compose.yml` (eavexa + n8n)
+- [x] `Dockerfile` + `docker-compose.yml` (eakomadori + n8n)
 - [x] `docs/n8n.md` + готові workflow-JSON (sync-картинка, async-відео)
 - [x] `docs/templates.md` — маніфест
 - Не перевірено збіркою: `docker compose up --build` не запускався в цьому середовищі
   (Docker тут недоступний) — конфіги написані за стандартним паттерном
   (`mcr.microsoft.com/playwright` база + спільний том), але варто прогнати
-  `docker compose up -d --build` та `docker compose exec eavexa node src/cli/cli.js doctor`
+  `docker compose up -d --build` та `docker compose exec eakomadori node src/cli/cli.js doctor`
   на машині з Docker перед тим, як покладатися на цей шлях у проді.
 - n8n workflow JSON (`docs/n8n/*.json`) написані вручну за відомою мені схемою нод
   n8n, не експортовані з реального інстансу — можуть знадобитись дрібні правки полів

@@ -8,8 +8,8 @@
     /* Overridden per-frame by VideoRenderer (see docs/specification.md); these
        defaults make a still/image capture land on the fully-revealed frame
        instead of the animation's blank starting state. */
-    --eavexa-progress: 1;
-    --eavexa-time-ms: 0;
+    --eakomadori-progress: 1;
+    --eakomadori-time-ms: 0;
 
     --magenta: #C838FF;
     --cyan: #37E6FF;
@@ -48,7 +48,7 @@
   .beam {
     position: absolute; top: -20%; left: 0; width: 46%; height: 140%;
     background: linear-gradient(78deg, transparent, rgba(55,230,255,0.14), transparent);
-    transform: translateX(calc(var(--eavexa-progress) * 1900px - 340px));
+    transform: translateX(calc(var(--eakomadori-progress) * 1900px - 340px));
     pointer-events: none;
   }
 
@@ -66,7 +66,7 @@
   }
 
   /* Generic "reveal" — each element carries its own --p threshold ramp
-     (set inline, see body below) computed from --eavexa-progress with
+     (set inline, see body below) computed from --eakomadori-progress with
      calc()+clamp(), so timing lives with the element, not a stylesheet of
      per-second keyframes. */
   .reveal {
@@ -141,9 +141,9 @@
     padding: 28px 56px;
     /* Continuous pulse from elapsed time (radians, not degrees — CSS trig
        functions treat a bare <number> argument as radians). Independent of
-       --eavexa-progress on purpose: it should keep breathing at a fixed
+       --eakomadori-progress on purpose: it should keep breathing at a fixed
        cadence no matter how long the overall clip is. */
-    --pulse: calc(0.55 + 0.45 * sin(calc(var(--eavexa-time-ms) * 0.006)));
+    --pulse: calc(0.55 + 0.45 * sin(calc(var(--eakomadori-time-ms) * 0.006)));
     box-shadow: 0 0 calc(var(--pulse) * 70px) rgba(200,56,255, calc(var(--pulse) * 0.85));
   }
 
@@ -167,29 +167,29 @@
   <div class="corner-tl"></div>
   <div class="corner-br"></div>
 
-  <div class="logo-top reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.02) / 0.14), 1)">
+  <div class="logo-top reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.02) / 0.14), 1)">
     <div class="logo-dot">CT</div>
     <span class="logo-text">CoreTune GG</span>
   </div>
 
   <div class="content">
-    <div class="tag reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.12) / 0.14), 1)">Promo</div>
+    <div class="tag reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.12) / 0.14), 1)">Promo</div>
 
-    <div class="headline reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.20) / 0.22), 1)">{{TITLE}}</div>
-    <div class="divider" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.24) / 0.20), 1)"></div>
+    <div class="headline reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.20) / 0.22), 1)">{{TITLE}}</div>
+    <div class="divider" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.24) / 0.20), 1)"></div>
 
-    <div class="subtitle reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.40) / 0.18), 1)">{{SUBTITLE}}</div>
+    <div class="subtitle reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.40) / 0.18), 1)">{{SUBTITLE}}</div>
 
     <div class="tags-row">
-      <span class="pill reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.50) / 0.12), 1)">FPS BOOST</span>
-      <span class="pill reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.58) / 0.12), 1)">DEBLOAT</span>
-      <span class="pill reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.66) / 0.12), 1)">7-DAY SUPPORT</span>
+      <span class="pill reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.50) / 0.12), 1)">FPS BOOST</span>
+      <span class="pill reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.58) / 0.12), 1)">DEBLOAT</span>
+      <span class="pill reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.66) / 0.12), 1)">7-DAY SUPPORT</span>
     </div>
 
-    <div class="cta-btn reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.74) / 0.16), 1)">{{CTA}} &rarr;</div>
+    <div class="cta-btn reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.74) / 0.16), 1)">{{CTA}} &rarr;</div>
   </div>
 
-  <div class="handle reveal" style="--p: clamp(0, calc((var(--eavexa-progress) - 0.88) / 0.12), 1)">
+  <div class="handle reveal" style="--p: clamp(0, calc((var(--eakomadori-progress) - 0.88) / 0.12), 1)">
     <div class="handle-line"></div>
     <span class="handle-text">{{HANDLE}}</span>
     <div class="handle-line"></div>

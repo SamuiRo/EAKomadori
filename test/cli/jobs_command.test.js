@@ -26,7 +26,7 @@ function close(server) {
 }
 
 test('render --callback-url then jobs list/show/stats/prune round-trip via the real CLI', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-jobs-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-jobs-'));
   const job_store_dir = path.join(work_dir, 'jobs');
   const output_dir = path.join(work_dir, 'out');
   const receiver = await start_receiver();
@@ -83,7 +83,7 @@ test('render --callback-url then jobs list/show/stats/prune round-trip via the r
 });
 
 test('jobs show exits with JOB_NOT_FOUND for an unknown id', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-jobs-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-jobs-'));
   const env = { ...process.env, JOB_STORE_DIR: path.join(work_dir, 'jobs'), OUTPUT_DIR: path.join(work_dir, 'out') };
 
   try {

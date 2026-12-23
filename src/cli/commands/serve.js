@@ -1,19 +1,20 @@
 import { parse_args } from '../args.js';
 import { create_output } from '../output.js';
 import { create_render_service } from '../../core/create_render_service.js';
-import EAVexaServer from '../../server/server.js';
+import EAKomadoriServer from '../../server/server.js';
 import { WELCOME_MESSAGE, SUB_TITLE } from '../../shared/messages.js';
+import { LEGACY_ENV_NOTICES } from '../../config/app_config.js';
 
 const BOOLEANS = ['help'];
 const ALIASES = { p: 'port', h: 'help' };
 
-const HELP = `Usage: eavexa serve [options]
+const HELP = `Usage: eakomadori serve [options]
 
 Start the HTTP API server — see docs/api.md for the full route reference.
 
 Options:
-  -p, --port <n>    Port to listen on (default: EAVEXA_PORT env, else 8123)
-      --host <ip>   Host to bind (default: EAVEXA_HOST env, else 127.0.0.1)`;
+  -p, --port <n>    Port to listen on (default: EAKOMADORI_PORT env, else 8123)
+      --host <ip>   Host to bind (default: EAKOMADORI_HOST env, else 127.0.0.1)`;
 
 export default async function serve_command(argv) {
   const args = parse_args(argv, { aliases: ALIASES, booleans: BOOLEANS });
@@ -25,7 +26,7 @@ export default async function serve_command(argv) {
 
   const output = create_output({});
   const service = create_render_service();
-  const server = new EAVexaServer({
+  const server = new EAKomadoriServer({
     service,
     ...(args.port !== undefined ? { port: Number(args.port) } : {}),
     ...(args.host !== undefined ? { host: args.host } : {}),
@@ -35,6 +36,7 @@ export default async function serve_command(argv) {
 
   output.show_banner(WELCOME_MESSAGE, SUB_TITLE);
   output.success(`Listening on http://${server.address.address}:${server.address.port}`);
+  for (const notice of LEGACY_ENV_NOTICES) output.warn(notice);
   output.info('Press Ctrl+C to stop.');
 
   let shutting_down = false;

@@ -4,7 +4,7 @@ This guide lists common render problems and how to fix them.
 
 ## `Cannot read jobs config`
 
-EAVexa could not find or read `data/jobs.json`.
+EAKomadori could not find or read `data/jobs.json`.
 
 Check:
 
@@ -84,7 +84,7 @@ $env:CHROME_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 
 ## FFmpeg Cannot Start
 
-EAVexa uses `ffmpeg-static` by default. Reinstall dependencies if the binary is missing:
+EAKomadori uses `ffmpeg-static` by default. Reinstall dependencies if the binary is missing:
 
 ```bash
 npm install
@@ -147,7 +147,7 @@ Avoid absolute local paths in templates because they are harder to move between 
 
 Relative paths need a template folder to resolve against. Registry templates,
 `--file`/`source.path`, and `jobs.json` entries all have one. **Inline HTML**
-(`source.html`, `eavexa render --stdin`) does not — pass `source.base_dir` next to the
+(`source.html`, `eakomadori render --stdin`) does not — pass `source.base_dir` next to the
 markup, or the asset silently renders blank. Remote `source.url` templates resolve
 relative paths against the URL as usual.
 
@@ -164,9 +164,9 @@ Work through these in order:
 
 2. **Path.** A local `<video src="./videos/loop.mp4">` resolves the same way as an
    `<img>` — see *Images Do Not Load* above.
-3. **`data-eavexa-skip`.** A video carrying this attribute is left entirely alone, so it
+3. **`data-eakomadori-skip`.** A video carrying this attribute is left entirely alone, so it
    shows whatever the template itself put on screen. Remove the attribute to hand control
-   back to EAVexa.
+   back to EAKomadori.
 4. **A `Video metadata loading exceeded …ms` warning in the log** means the clip never
    reported its duration within `VIDEO_TAG_TIMEOUT_MS` (default `5000`). Rendering
    continues with videos untouched, which usually looks like a blank element. A large
@@ -215,14 +215,14 @@ Avoid real-time animation state:
 - random values
 - cursor or hover state
 
-`<video>` elements are the exception — EAVexa pauses them and seeks each one per captured
+`<video>` elements are the exception — EAKomadori pauses them and seeks each one per captured
 frame, so a plain `<video>` tag is already deterministic and needs no special handling.
 
 Prefer deterministic frame control:
 
 ```html
 <script>
-  window.eavexa_render_frame = ({ progress }) => {
+  window.eakomadori_render_frame = ({ progress }) => {
     document.querySelector('.title').style.opacity = progress;
   };
 </script>

@@ -1,15 +1,10 @@
 export const WELCOME_MESSAGE =
-  `                                                                                
-                                                                      
- mmmmmmmm     mm               mm    mm                               
- ##""""""    ####              "##  ##"                               
- ##          ####               ##  ##    m####m   "##  ##"   m#####m 
- #######    ##  ##              ##  ##   ##mmmm##    ####     " mmm## 
- ##         ######               ####    ##""""""    m##m    m##"""## 
- ##mmmmmm  m##  ##m              ####    "##mmmm#   m#""#m   ##mmm### 
- """"""""  ""    ""              """"      """""   """  """   """" "" 
-                                                                      
-                                                                      
+  `
+ mmmmm   mmm          mm  mm                         ##                  ##
+ ##      # #m         ## #"  mmmmm mmmmmmmm mmmm  mmm##  mmmmm  mm mmm mmmm
+ ##"""  m# "#         ####  ##   #### ## ## mmm####  ## ##   ## ##" ""   ##
+ ##     #"""##        ## #m ##   #### ## ####  ####  ## ##   ## ##       ##
+ """""  "    "        ""  "" """"" "" "" "" """"" """""  """""  ""     """""
  `
 
 export const SUB_TITLE =

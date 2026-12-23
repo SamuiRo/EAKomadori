@@ -7,7 +7,7 @@ import { BUILTIN_TEMPLATES_DIR, TEMPLATES_DIR } from '../../config/app_config.js
 const BOOLEANS = ['json', 'help'];
 const ALIASES = { h: 'help' };
 
-const HELP = `Usage: eavexa templates <list|show> [name]
+const HELP = `Usage: eakomadori templates <list|show> [name]
 
   list          List every template in the registry (user templates override builtin)
   show <name>   Print the full manifest for a template
@@ -66,7 +66,7 @@ async function list_templates(registry, output) {
 
 async function show_template(registry, name, output) {
   if (!name) {
-    throw new RenderError('INVALID_REQUEST', 'Usage: eavexa templates show <name>');
+    throw new RenderError('INVALID_REQUEST', 'Usage: eakomadori templates show <name>');
   }
 
   const manifest = await registry.get(name);

@@ -8,10 +8,10 @@
 
 ## Project overview
 
-**Name:** EAVexa  
+**Name:** EAKomadori (EAVexa until 2.6.0; the old names are deprecated aliases, see `docs/renaming.md`)  
 **Type:** CLI tool + REST API + batch runner (one core render service behind all three)  
 **Purpose:** Render HTML templates to PNG images, multi-page PDFs (carousels; vector or flat) and MP4/WebM/MOV/MKV videos, pixel-accurately and deterministically.  
-**Status:** Active (2.5.x)
+**Status:** Active (2.6.x)
 
 ---
 
@@ -104,9 +104,9 @@ import { chunk, unique, format_bytes, format_duration } from './shared/utils.js'
 | `src/modules/jobs/`         | `jobs.json` loading and render-job building                           |
 | `src/modules/drafts/`       | EANyra draft → carousel: media-plan mapping, round-trip runner, MCP client |
 | `src/modules/orchestrator/` | Batch run orchestration and result reporting                          |
-| `src/cli/`                  | `eavexa` command and subcommands                                      |
+| `src/cli/`                  | `eakomadori` command and subcommands                                      |
 | `src/server/`               | HTTP server, router, routes, auth                                     |
-| `src/config/`               | `app_config.js` (all env vars), `render_config.js` (formats)          |
+| `src/config/`               | `app_config.js` (all env vars), `render_config.js` (formats), `legacy_names.js` (EAVexa-era aliases) |
 | `src/shared/`               | `utils.js`, `logger.js`, `messages.js`, `html_template.js`, `chromium.js` |
 
 There is no database module and no secrets module — see *Configuration* below.
@@ -146,5 +146,5 @@ environment variables, read from `.env` in local development via `dotenv`.
 - Every variable has a working default, so an empty `.env` still runs.
 - `.env.example` documents all of them; `docs/architecture.md` has the reference table.
 
-`RESULT_TOKEN_SECRET`, `EAVEXA_API_KEY` and `EANYRA_MCP_TOKEN` are the only genuinely secret values. In production
+`RESULT_TOKEN_SECRET`, `EAKOMADORI_API_KEY` and `EANYRA_MCP_TOKEN` are the only genuinely secret values. In production
 and Docker they are set as real environment variables, not committed to `.env`.

@@ -1,4 +1,4 @@
-# EAVexa — Узгоджені рішення
+# EAKomadori — Узгоджені рішення
 
 > Відповіді на відкриті питання з [implementation_plan.md](./implementation_plan.md) §10.
 >
@@ -35,7 +35,7 @@
 ```
 
 У маніфесті шаблону — інформаційне поле `"network": "required" | "optional" | "none"`,
-щоб `eavexa templates list` показував, які шаблони працюють офлайн.
+щоб `eakomadori templates list` показував, які шаблони працюють офлайн.
 
 ---
 
@@ -52,7 +52,7 @@
 | **Storage** — *куди зберігається* файл | реальне місце на диску або в S3 | `OUTPUT_DIR`, `STORAGE_DRIVER`, `output.type` |
 | **Delivery** — *як його забрати* | посилання / шлях / байти у відповіді | `output.type` + режим (sync/async) |
 
-`result_url` — це просто `GET /v1/jobs/:id/result` на самому EAVexa, який стрімить файл
+`result_url` — це просто `GET /v1/jobs/:id/result` на самому EAKomadori, який стрімить файл
 з того місця, де він лежить. Тобто це «ручка» до артефакту, а не сховище.
 
 Питання «звідки взяти абсолютний URL» виникає лише тому, що процес не знає свого зовнішнього
@@ -62,11 +62,11 @@
 
 Пріоритет, зверху вниз:
 
-1. `EAVEXA_PUBLIC_URL`, якщо задано — виграє завжди;
+1. `EAKOMADORI_PUBLIC_URL`, якщо задано — виграє завжди;
 2. заголовки вхідного запиту, який створив джоб: `X-Forwarded-Proto` + `X-Forwarded-Host`, інакше `Host`;
 3. якщо джоб створено **не по HTTP** (CLI) — `result_url` = `null`, а доставка йде через `result.path`.
 
-Так у 90% випадків нічого налаштовувати не треба: локальний запуск `eavexa serve` на
+Так у 90% випадків нічого налаштовувати не треба: локальний запуск `eakomadori serve` на
 `localhost:8080` дасть `http://localhost:8080/v1/jobs/…/result`, бо саме такий `Host` прийшов
 у запиті. Змінна потрібна тільки якщо адреса, з якої прийшов запит, ≠ адреса, з якої
 webhook-одержувач зможе завантажити файл.
@@ -79,8 +79,8 @@ webhook-одержувач зможе завантажити файл.
   "width": 2160, "height": 3840, "dpr": 2, "duration": 5, "fps": 30, "frames": 150,
   "checksum": "sha256:9f86d081…",
   "storage":  "local",                                  // local | s3 | memory
-  "path":     "S:\\Daedalus\\Aureum\\EAVexa\\data\\outputs\\2026-07-25\\j_01JB2K\\promo.mp4",
-  "url":      "http://eavexa:8080/v1/jobs/j_01JB2K/result",   // null, якщо джоб з CLI
+  "path":     "C:\\apps\\eakomadori\\data\\outputs\\2026-07-25\\j_01JB2K\\promo.mp4",
+  "url":      "http://eakomadori:8080/v1/jobs/j_01JB2K/result",   // null, якщо джоб з CLI
   "data":     null                                      // base64, лише коли явно попросили
 }
 ```
@@ -90,7 +90,7 @@ webhook-одержувач зможе завантажити файл.
 
 ### Р2.4 Що конкретно означає «нормально працює без контейнера»
 
-- [ ] `npm i && npx playwright install chromium && npx eavexa serve` — і все працює, нуль env-змінних.
+- [ ] `npm i && npx playwright install chromium && npx eakomadori serve` — і все працює, нуль env-змінних.
 - [ ] Жодних Linux-специфічних дефолтів (`CHROME_PATH` вже виправляється в Кроці 0).
 - [ ] Усі шляхи через `path.join` / `pathToFileURL` — Windows-шляхи з `S:\` і пробілами коректні.
 - [ ] `TMP_DIR` за замовчуванням `os.tmpdir()`, не директорія проєкту.
@@ -98,7 +98,7 @@ webhook-одержувач зможе завантажити файл.
       (зараз `RenderJobBuilder` робить `mkdirSync` у конструкторі — прибрати).
 - [ ] Ніякого `--no-sandbox` як єдиного варіанту: він потрібен у контейнері, але на хості
       краще без нього → `CHROME_SANDBOX=auto|on|off`, `auto` = вимикати лише коли `/.dockerenv` є.
-- [ ] `eavexa doctor` працює на Windows/macOS/Linux однаково.
+- [ ] `eakomadori doctor` працює на Windows/macOS/Linux однаково.
 - [ ] `docs/deployment.md` покриває три сценарії: **bare metal** (systemd unit + Windows
       Task Scheduler/NSSM + pm2), **Docker**, **docker-compose з n8n**.
 
@@ -137,10 +137,10 @@ RETENTION_MAX_BYTES = <bytes>                (опційна межа схови
 3. **Ручне прибирання як явна дія:**
 
 ```bash
-eavexa jobs prune --older-than 30d            # видалити джоби + артефакти
-eavexa jobs prune --status failed
-eavexa jobs prune --keep-last 500 --dry-run
-eavexa jobs stats                             # скільки джобів, скільки займають на диску
+eakomadori jobs prune --older-than 30d            # видалити джоби + артефакти
+eakomadori jobs prune --status failed
+eakomadori jobs prune --keep-last 500 --dry-run
+eakomadori jobs stats                             # скільки джобів, скільки займають на диску
 ```
 
 `DELETE /v1/jobs/:id` і `DELETE /v1/jobs?older_than=30d` — те саме по HTTP.
@@ -176,7 +176,7 @@ eavexa jobs stats                             # скільки джобів, с�
 ```jsonc
 "result": {
   "path": "/data/outputs/2026-07-25/j_01JB2K/promo.mp4",   // для локального читання
-  "url":  "http://eavexa:8080/v1/jobs/j_01JB2K/result",     // для мережевого завантаження
+  "url":  "http://eakomadori:8080/v1/jobs/j_01JB2K/result",     // для мережевого завантаження
   "bytes": 41930210,
   "checksum": "sha256:9f86d081…"
 }
@@ -217,7 +217,7 @@ eavexa jobs stats                             # скільки джобів, с�
 | **Instagram Graph API** | приймає **публічний URL** (`video_url`/`image_url`), сам його тягне | **`s3` / публічний `url`** — n8n не торкається байтів зовсім |
 | **Telegram** | або URL (ліміт ~20 МБ), або upload (~50 МБ) | малі — `url`, великі — `path` |
 | **S3 / FTP / Drive** | потрібні байти | **`path`** |
-| **Власний API** | залежить | `push` — EAVexa доставить сам |
+| **Власний API** | залежить | `push` — EAKomadori доставить сам |
 
 Тобто для Instagram сценарій «віддати посилання» об'єктивно кращий за «віддати шлях», і саме
 тому ми лишаємо обидва поля в кожній відповіді.
@@ -228,9 +228,9 @@ eavexa jobs stats                             # скільки джобів, с�
 
 | Розгортання | Працює? | Що потрібно |
 | --- | --- | --- |
-| EAVexa + n8n на одному хості, обидва bare metal | ✅ | нічого |
-| EAVexa + n8n у docker-compose | ✅ | спільний том, змонтований **за однаковим шляхом** в обох сервісах |
-| EAVexa на хості (Windows `S:\…`), n8n у Docker | ⚠️ | bind-mount + `OUTPUT_DIR_ALIAS` |
+| EAKomadori + n8n на одному хості, обидва bare metal | ✅ | нічого |
+| EAKomadori + n8n у docker-compose | ✅ | спільний том, змонтований **за однаковим шляхом** в обох сервісах |
+| EAKomadori на хості (Windows `S:\…`), n8n у Docker | ⚠️ | bind-mount + `OUTPUT_DIR_ALIAS` |
 | Різні машини | ❌ | тільки `url` / `s3` |
 | **n8n Cloud** | ❌ | доступу до ФС немає в принципі — тільки `url` / `s3` |
 
@@ -238,19 +238,19 @@ Compose:
 
 ```yaml
 services:
-  eavexa:
-    volumes: [ eavexa_out:/data/outputs ]
+  eakomadori:
+    volumes: [ eakomadori_out:/data/outputs ]
     environment: [ OUTPUT_DIR=/data/outputs ]
   n8n:
-    volumes: [ eavexa_out:/data/outputs ]          # той самий шлях — аліас не потрібен
+    volumes: [ eakomadori_out:/data/outputs ]          # той самий шлях — аліас не потрібен
     environment: [ N8N_DEFAULT_BINARY_DATA_MODE=filesystem ]
-volumes: { eavexa_out: }
+volumes: { eakomadori_out: }
 ```
 
 Bare metal (Windows, як у тебе):
 
 ```text
-OUTPUT_DIR = S:\Daedalus\Aureum\EAVexa\data\outputs
+OUTPUT_DIR = C:\apps\eakomadori\data\outputs
 ```
 
 n8n на тому ж хості читає цей шлях напряму, аліас не потрібен. Якщо n8n у Docker Desktop —
@@ -284,18 +284,18 @@ Webhook несе `result.url`, n8n другою нодою робить `GET` з
 
 #### B. `path` — спільний том / спільний диск *(найкраще для великих відео)*
 
-EAVexa пише у `OUTPUT_DIR`, webhook несе `result.path`, n8n читає нодою
+EAKomadori пише у `OUTPUT_DIR`, webhook несе `result.path`, n8n читає нодою
 **Read/Write Files from Disk**. Байти не йдуть по HTTP взагалі.
 
 - ✅ нульове копіювання, немає ліміту розміру, найшвидше
 - ✅ працює і в compose (спільний volume), і на bare metal (та сама машина)
-- ⚠️ шлях має бути валідним **у просторі імен n8n**. Якщо EAVexa на хості, а n8n у контейнері,
+- ⚠️ шлях має бути валідним **у просторі імен n8n**. Якщо EAKomadori на хості, а n8n у контейнері,
   `S:\…\outputs` для n8n не існує.
 
 Тому додаємо трансляцію шляху:
 
 ```text
-OUTPUT_DIR        = S:/Daedalus/Aureum/EAVexa/data/outputs      # як бачить EAVexa
+OUTPUT_DIR        = C:/apps/eakomadori/data/outputs      # як бачить EAKomadori
 OUTPUT_DIR_ALIAS  = /data/outputs                               # як бачить споживач
 ```
 
@@ -303,9 +303,9 @@ OUTPUT_DIR_ALIAS  = /data/outputs                               # як бачи�
 а `result.local_path` лишається реальним. У compose обидва сервіси монтують один том
 на `/data/outputs` і аліас не потрібен.
 
-#### C. `s3` — EAVexa сам вивантажує в об'єктне сховище
+#### C. `s3` — EAKomadori сам вивантажує в об'єктне сховище
 
-EAVexa кладе файл у S3/MinIO/R2 і повертає presigned URL.
+EAKomadori кладе файл у S3/MinIO/R2 і повертає presigned URL.
 
 - ✅ n8n взагалі не торкається байтів — просто передає URL далі (Telegram, YouTube, CDN)
 - ✅ найкраще для великих файлів і для горизонтального масштабування
@@ -318,7 +318,7 @@ EAVexa кладе файл у S3/MinIO/R2 і повертає presigned URL.
 }
 ```
 
-#### D. `push` — EAVexa доставляє файл сам
+#### D. `push` — EAKomadori доставляє файл сам
 
 `multipart/form-data` POST на довільний ендпоїнт (у т.ч. на n8n Webhook node з
 `Binary Data: true`), або на будь-який API, який приймає файл.
@@ -343,7 +343,7 @@ EAVexa кладе файл у S3/MinIO/R2 і повертає presigned URL.
 ### Р4.6 Таблиця вибору
 
 Оскільки `path` і `url` віддаються завжди разом (Р4.2), таблиця стосується лише того,
-**яке поле брати у workflow** і чи потрібна додаткова робота з боку EAVexa:
+**яке поле брати у workflow** і чи потрібна додаткова робота з боку EAKomadori:
 
 | Розмір / ціль | Одна машина / спільний том | Різні машини |
 | --- | --- | --- |
@@ -377,7 +377,7 @@ NODE_OPTIONS=--max-old-space-size=2048
 
 | Змінна | Дефолт | Примітка |
 | --- | --- | --- |
-| `EAVEXA_PUBLIC_URL` | `null` | **більше не обов'язкова** — фолбек на `Host`/`X-Forwarded-*` |
+| `EAKOMADORI_PUBLIC_URL` | `null` | **більше не обов'язкова** — фолбек на `Host`/`X-Forwarded-*` |
 | `RETENTION_MODE` | `keep` | `keep` \| `ttl` \| `consume` |
 | `RETENTION_TTL_MS` | `null` | лише для `ttl` |
 | `RETENTION_MAX_BYTES` | `null` | м'яка межа сховища |

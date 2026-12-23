@@ -1,5 +1,5 @@
 {
-  "name": "EAVexa - Async Video",
+  "name": "EAKomadori - Async Video",
   "nodes": [
     {
       "parameters": {},
@@ -31,7 +31,7 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-API-Key", "value": "={{ $env.EAVEXA_API_KEY }}" }
+            { "name": "X-API-Key", "value": "={{ $env.EAKOMADORI_API_KEY }}" }
           ]
         },
         "sendBody": true,
@@ -40,7 +40,7 @@
         "options": {}
       },
       "id": "submit-render",
-      "name": "Submit render (EAVexa)",
+      "name": "Submit render (EAKomadori)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [640, 300]
@@ -55,7 +55,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [860, 300],
-      "webhookId": "eavexa-async-video-resume"
+      "webhookId": "eakomadori-async-video-resume"
     },
     {
       "parameters": {
@@ -105,9 +105,9 @@
       "main": [[{ "node": "Sample row (replace with your trigger data)", "type": "main", "index": 0 }]]
     },
     "Sample row (replace with your trigger data)": {
-      "main": [[{ "node": "Submit render (EAVexa)", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Submit render (EAKomadori)", "type": "main", "index": 0 }]]
     },
-    "Submit render (EAVexa)": {
+    "Submit render (EAKomadori)": {
       "main": [[{ "node": "Wait: On Webhook Call", "type": "main", "index": 0 }]]
     },
     "Wait: On Webhook Call": {
@@ -121,5 +121,5 @@
     }
   },
   "pinData": {},
-  "meta": { "instanceId": "eavexa-docs-example" }
+  "meta": { "instanceId": "eakomadori-docs-example" }
 }

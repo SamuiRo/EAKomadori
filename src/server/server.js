@@ -11,14 +11,14 @@ import register_meta_routes from './routes/meta.js';
 import register_drafts_routes from './routes/drafts.js';
 import { RenderError } from '../core/errors.js';
 import { log } from '../shared/logger.js';
-import { EAVEXA_PORT, EAVEXA_HOST, SHUTDOWN_GRACE_MS } from '../config/app_config.js';
+import { EAKOMADORI_PORT, EAKOMADORI_HOST, SHUTDOWN_GRACE_MS } from '../config/app_config.js';
 
 /**
  * node:http wrapper exposing the same core (`RenderService`) as the CLI over
  * `/v1/*`. See docs/specification.md §7-8 and docs/api.md.
  */
-export default class EAVexaServer {
-  constructor({ service, port = EAVEXA_PORT, host = EAVEXA_HOST } = {}) {
+export default class EAKomadoriServer {
+  constructor({ service, port = EAKOMADORI_PORT, host = EAKOMADORI_HOST } = {}) {
     this.service = service;
     this.port = port;
     this.host = host;

@@ -1,13 +1,13 @@
 # HTTP API
 
-`eavexa serve` exposes the same `core/render_service.js` the CLI uses, over HTTP. Every
+`eakomadori serve` exposes the same `core/render_service.js` the CLI uses, over HTTP. Every
 render — sync or async — goes through the identical normalization, browser pool, and
-storage logic as `eavexa render`. This is what makes a genuine non-blocking
+storage logic as `eakomadori render`. This is what makes a genuine non-blocking
 request/response flow from n8n possible for the first time (no more Execute Command
 blocking for the render's full duration).
 
 ```bash
-eavexa serve --port 8123
+eakomadori serve --port 8123
 ```
 
 See `docs/cli.md` for the CLI, `docs/architecture.md` for the internals, and
@@ -18,7 +18,7 @@ reference.
 
 All routes are under `/v1/`, except `/healthz` and `/readyz`.
 
-If `EAVEXA_API_KEY` is set, every `/v1/*` route (and `/v1/jobs/:id/result`, unless a valid
+If `EAKOMADORI_API_KEY` is set, every `/v1/*` route (and `/v1/jobs/:id/result`, unless a valid
 `?token=` is given — see below) requires a matching `X-API-Key` header. Unset means open
 access — a deliberate trade-off documented for localhost-only / trusted-LAN deployments
 (the same default n8n itself uses). `/healthz` is always open, for load balancer probes.
@@ -41,7 +41,7 @@ Every response carries `X-Request-Id` (echoes an inbound one, or mints a fresh o
 | GET | `/v1/templates/:name` | Full manifest (variable schema) |
 | GET | `/v1/templates/:name/preview` | Static `preview.png`, if the template has one |
 | GET | `/v1/formats` | Built-in format presets |
-| GET | `/v1/version` | eavexa/Node/Playwright versions |
+| GET | `/v1/version` | eakomadori/Node/Playwright versions |
 | GET | `/healthz` | Liveness — always 200 if the process is up |
 | GET | `/readyz` | Readiness — 503 if the render queue is saturated |
 
@@ -60,7 +60,7 @@ Every response carries `X-Request-Id` (echoes an inbound one, or mints a fresh o
   "pdf":      { "title": "Launch carousel", "previews": false, "mode": "vector" },
   "output":   { "type": "binary", "filename": "promo.mp4", "dir": "campaign_42" },
   "options":  { "timeout_ms": 60000, "offline": false, "strict_assets": false },
-  "callback_url":     "http://localhost:5678/webhook/eavexa-done",
+  "callback_url":     "http://localhost:5678/webhook/eakomadori-done",
   "callback_headers": { "Authorization": "Bearer …" },
   "metadata":         { "row_id": 42 },
   "mode":             "async"                          // "sync" | "async", or omit to auto-decide
@@ -195,7 +195,7 @@ If it already finished, deletes both the job record **and** its result file.
 
 > `cancel` (via `DELETE` on a running job) can only interrupt a render that is executing
 > in the very same server process — there's no distributed job coordination. Since
-> `eavexa serve` is a single process holding all job state, this is actually fully
+> `eakomadori serve` is a single process holding all job state, this is actually fully
 > reliable in the one-server deployment this project targets; it just doesn't extend to
 > a hypothetical multi-instance setup.
 
@@ -241,7 +241,7 @@ HTTP server doesn't change any of that, it's the same `core/webhook_notifier.js`
 `SIGTERM`/`SIGINT` → stop accepting new connections, wait up to `SHUTDOWN_GRACE_MS`
 (default 30s) for in-flight renders to finish, then close the browser pool and exit.
 `/readyz` returns `503` once the render queue is saturated (`QUEUE_MAX`); it does **not**
-currently probe Chromium/FFmpeg liveness directly (that's `eavexa doctor`'s job, which can
+currently probe Chromium/FFmpeg liveness directly (that's `eakomadori doctor`'s job, which can
 afford to spawn processes) — a deliberate scope simplification.
 
 ## Using from n8n

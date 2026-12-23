@@ -39,9 +39,9 @@ describe('render_service_jobs', () => {
   let receiver;
 
   before(async () => {
-    output_dir   = await mkdtemp(path.join(tmpdir(), 'eavexa-jobs-out-'));
-    job_dir      = await mkdtemp(path.join(tmpdir(), 'eavexa-jobs-store-'));
-    template_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-jobs-tpl-'));
+    output_dir   = await mkdtemp(path.join(tmpdir(), 'eakomadori-jobs-out-'));
+    job_dir      = await mkdtemp(path.join(tmpdir(), 'eakomadori-jobs-store-'));
+    template_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-jobs-tpl-'));
     receiver     = await start_receiver();
 
     await writeFile(path.join(template_dir, 'template.html'), '<html><body style="margin:0;background:#000"></body></html>', 'utf-8');
@@ -239,10 +239,10 @@ describe('render_service_jobs', () => {
     }
   });
 
-  test('start() cleans up orphaned .eavexa_* frame directories in TMP_DIR', async () => {
+  test('start() cleans up orphaned .eakomadori_* frame directories in TMP_DIR', async () => {
     const { existsSync } = await import('fs');
     const { tmpdir: os_tmpdir } = await import('os');
-    const leftover = path.join(os_tmpdir(), `.eavexa_orphan_frames_${Date.now()}`);
+    const leftover = path.join(os_tmpdir(), `.eakomadori_orphan_frames_${Date.now()}`);
     await mkdir(leftover, { recursive: true });
     await writeFile(path.join(leftover, 'frame_000000.png'), 'x');
 
@@ -250,7 +250,7 @@ describe('render_service_jobs', () => {
 
     try {
       await service.start();
-      assert.equal(existsSync(leftover), false, 'start() must remove leftover .eavexa_* frame directories');
+      assert.equal(existsSync(leftover), false, 'start() must remove leftover .eakomadori_* frame directories');
     } finally {
       await service.close();
       await rm(leftover, { recursive: true, force: true });

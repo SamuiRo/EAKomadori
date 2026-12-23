@@ -3,7 +3,7 @@ import { stat, rm } from 'fs/promises';
 import { send_json } from '../middleware/errors.js';
 import { RenderError } from '../../core/errors.js';
 import { verify_result_token } from '../../core/result_token.js';
-import { EAVEXA_API_KEY } from '../../config/app_config.js';
+import { EAKOMADORI_API_KEY } from '../../config/app_config.js';
 
 /**
  * GET/DELETE /v1/jobs* — see docs/specification.md §7.4-7.5.
@@ -132,9 +132,9 @@ async function stream_result(req, res, params, url, ctx) {
 }
 
 function check_result_auth(req, url, job_id) {
-  if (!EAVEXA_API_KEY) return;
+  if (!EAKOMADORI_API_KEY) return;
 
-  const key_ok = req.headers['x-api-key'] === EAVEXA_API_KEY;
+  const key_ok = req.headers['x-api-key'] === EAKOMADORI_API_KEY;
   const token_ok = verify_result_token(job_id, url.searchParams.get('token'));
 
   if (!key_ok && !token_ok) {

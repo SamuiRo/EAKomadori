@@ -12,8 +12,8 @@ import { format_bytes } from '../../shared/utils.js';
 const BOOLEANS = ['json', 'quiet', 'verbose', 'help', 'no-write'];
 const ALIASES = { t: 'template', f: 'format', o: 'out', h: 'help' };
 
-const HELP = `Usage: eavexa draft <id> [options]
-       eavexa draft --from-file <draft.json> [options]
+const HELP = `Usage: eakomadori draft <id> [options]
+       eakomadori draft --from-file <draft.json> [options]
 
 Render the carousel of an EANyra draft: every "slide" item of its media plan
 becomes a page of one PDF (plus a PNG preview per page), and the files are
@@ -40,10 +40,10 @@ Options:
 EANyra connection: EANYRA_MCP_URL (now ${EANYRA_MCP_URL}) and EANYRA_MCP_TOKEN.
 
 Examples:
-  eavexa draft 21 -t starlith_carousel
-  eavexa draft 21 --no-write --json
-  eavexa draft 21 --out-dir /srv/eanyra/media
-  eavexa draft --from-file ./draft_21.json -o ./carousel.pdf --json`;
+  eakomadori draft 21 -t starlith_carousel
+  eakomadori draft 21 --no-write --json
+  eakomadori draft 21 --out-dir /srv/eanyra/media
+  eakomadori draft --from-file ./draft_21.json -o ./carousel.pdf --json`;
 
 export default async function draft_command(argv) {
   const args = parse_args(argv, { aliases: ALIASES, booleans: BOOLEANS });

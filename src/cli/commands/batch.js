@@ -11,7 +11,7 @@ import { WELCOME_MESSAGE, SUB_TITLE } from '../../shared/messages.js';
 const BOOLEANS = ['json', 'quiet', 'verbose', 'help'];
 const ALIASES = { h: 'help' };
 
-const HELP = `Usage: eavexa batch [options]
+const HELP = `Usage: eakomadori batch [options]
 
 Render every enabled job in data/jobs.json (the legacy batch workflow).
 

@@ -4,7 +4,7 @@ import http from 'http';
 import path from 'path';
 import { mkdtemp, mkdir, writeFile, rm, readFile } from 'fs/promises';
 import { tmpdir } from 'os';
-import EAVexaServer from '../../src/server/server.js';
+import EAKomadoriServer from '../../src/server/server.js';
 import RenderService from '../../src/core/render_service.js';
 import TemplateRegistry from '../../src/core/template_registry.js';
 import BrowserPool from '../../src/core/browser_pool.js';
@@ -35,9 +35,9 @@ describe('server', () => {
   }
 
   before(async () => {
-    output_dir  = await mkdtemp(path.join(tmpdir(), 'eavexa-http-out-'));
-    job_dir     = await mkdtemp(path.join(tmpdir(), 'eavexa-http-jobs-'));
-    builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-http-tpl-'));
+    output_dir  = await mkdtemp(path.join(tmpdir(), 'eakomadori-http-out-'));
+    job_dir     = await mkdtemp(path.join(tmpdir(), 'eakomadori-http-jobs-'));
+    builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-http-tpl-'));
 
     await mkdir(path.join(builtin_dir, 'greet'), { recursive: true });
     await writeFile(
@@ -65,7 +65,7 @@ describe('server', () => {
       notifier,
     });
 
-    server = new EAVexaServer({ service, port: 0, host: '127.0.0.1' });
+    server = new EAKomadoriServer({ service, port: 0, host: '127.0.0.1' });
     await server.listen();
     base_url = `http://127.0.0.1:${server.address.port}`;
   });
@@ -89,10 +89,10 @@ describe('server', () => {
     assert.equal(ready.body.ok, true);
   });
 
-  test('GET /v1/version reports eavexa/node/playwright versions', async () => {
+  test('GET /v1/version reports eakomadori/node/playwright versions', async () => {
     const { body } = await get_json('/v1/version');
     assert.equal(body.ok, true);
-    assert.ok(body.eavexa);
+    assert.ok(body.eakomadori);
     assert.ok(body.node.startsWith('v'));
   });
 

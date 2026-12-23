@@ -18,8 +18,8 @@ describe('render_service', () => {
   let service;
 
   before(async () => {
-    output_dir  = await mkdtemp(path.join(tmpdir(), 'eavexa-render-service-out-'));
-    builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-render-service-tpl-'));
+    output_dir  = await mkdtemp(path.join(tmpdir(), 'eakomadori-render-service-out-'));
+    builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-render-service-tpl-'));
 
     await mkdir(path.join(builtin_dir, 'greeting'), { recursive: true });
     await writeFile(
@@ -89,7 +89,7 @@ describe('render_service', () => {
   });
 
   test('renders an image from a direct file source (the legacy jobs.json path)', async () => {
-    const template_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-render-service-file-'));
+    const template_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-render-service-file-'));
 
     try {
       const template_path = path.join(template_dir, 'template.html');

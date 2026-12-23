@@ -7,6 +7,7 @@ import { new_render_id, new_job_id } from './ids.js';
 import { apply_vars } from '../shared/html_template.js';
 import { log } from '../shared/logger.js';
 import { TMP_DIR, CALLBACK_INLINE_MAX_BYTES } from '../config/app_config.js';
+import { TMP_FRAMES_PREFIXES } from '../config/legacy_names.js';
 
 const VIDEO_MIME_TYPES = {
   '.mp4':  'video/mp4',
@@ -255,7 +256,7 @@ export default class RenderService {
 
       await Promise.all(
         entries
-          .filter(name => name.startsWith('.eavexa_'))
+          .filter(name => TMP_FRAMES_PREFIXES.some(prefix => name.startsWith(prefix)))
           .map(name => rm(path.join(TMP_DIR, name), { recursive: true, force: true }).catch(() => {})),
       );
     } catch (error) {
@@ -344,7 +345,7 @@ export default class RenderService {
   }
 
   async _render_video(request, html, base_url, started_at, on_progress, link_id) {
-    const temp_path = path.join(TMP_DIR, `eavexa_${new_render_id()}${path.extname(request.output.filename)}`);
+    const temp_path = path.join(TMP_DIR, `eakomadori_${new_render_id()}${path.extname(request.output.filename)}`);
 
     const render_result = await this.pool.with_video(renderer => renderer.render_html(
       html,

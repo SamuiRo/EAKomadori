@@ -17,7 +17,7 @@ function run_cli(args, opts = {}) {
 }
 
 test('render --json prints exactly one JSON result line to stdout, logs go to stderr', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -47,7 +47,7 @@ test('render --json prints exactly one JSON result line to stdout, logs go to st
 });
 
 test('render -o - streams raw PNG bytes to stdout with no other stdout output', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -65,7 +65,7 @@ test('render -o - streams raw PNG bytes to stdout with no other stdout output', 
 });
 
 test('render --json on a video prints exactly one JSON result line to stdout (A2 regression)', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -91,7 +91,7 @@ test('render --json on a video prints exactly one JSON result line to stdout (A2
 });
 
 test('render -o - on a video streams a valid MP4 with no other stdout output (A2 regression)', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -111,7 +111,7 @@ test('render -o - on a video streams a valid MP4 with no other stdout output (A2
 });
 
 test('render --dry-run prints the normalized request and writes nothing', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -131,7 +131,7 @@ test('render --dry-run prints the normalized request and writes nothing', async 
 });
 
 test('render exits with code 2 and a structured error for an unknown format', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -174,7 +174,7 @@ test('unknown command exits with code 2', async () => {
 });
 
 test('render --slides <folder> writes one PDF page per JSON file, in natural filename order', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-render-pdf-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-render-pdf-'));
 
   try {
     const template_path = path.join(work_dir, 'tpl.html');
@@ -225,7 +225,7 @@ test('render --slides <folder> writes one PDF page per JSON file, in natural fil
 });
 
 test('draft --from-file renders the example draft and returns the media plan to save', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-draft-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-draft-'));
 
   try {
     const draft_path = fileURLToPath(new URL('../../templates/example-carousel/examples/draft.json', import.meta.url));
@@ -251,7 +251,7 @@ test('draft --from-file renders the example draft and returns the media plan to 
 });
 
 test('draft --out-dir writes the PDF and previews into that folder and puts their paths in the media plan', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-draft-outdir-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-draft-outdir-'));
 
   try {
     const draft_path = fileURLToPath(new URL('../../templates/example-carousel/examples/draft.json', import.meta.url));
@@ -281,7 +281,7 @@ test('draft --out-dir writes the PDF and previews into that folder and puts thei
 });
 
 test('draft uses DRAFT_OUTPUT_DIR when no --out-dir / -o is given; --out-dir overrides it', async () => {
-  const work_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-cli-draft-env-'));
+  const work_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-cli-draft-env-'));
 
   try {
     const draft_path = fileURLToPath(new URL('../../templates/example-carousel/examples/draft.json', import.meta.url));

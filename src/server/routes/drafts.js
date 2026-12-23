@@ -10,7 +10,7 @@ import { DRAFT_CAROUSEL_TEMPLATE } from '../../config/app_config.js';
  * POST /v1/drafts/carousel — render a content draft's carousel (its media
  * plan's "slide" items) into one PDF plus a PNG preview per page, and return
  * the media plan to save back on the draft. Meant for EANyra (or any caller
- * holding a draft) — EAVexa does not write to EANyra from here. "out_dir"
+ * holding a draft) — EAKomadori does not write to EANyra from here. "out_dir"
  * (else DRAFT_OUTPUT_DIR) puts the files into that folder instead of OUTPUT_DIR.
  * The PDF is flat (one picture per page, for LinkedIn) unless "pdf_mode": "vector".
  * See docs/drafts.md.

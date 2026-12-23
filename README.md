@@ -1,10 +1,15 @@
-# EAVexa
+# EAKomadori
 
-[![CI](https://github.com/SamuiRo/EAVexa/actions/workflows/ci.yml/badge.svg)](https://github.com/SamuiRo/EAVexa/actions/workflows/ci.yml)
+[![CI](https://github.com/SamuiRo/EAKomadori/actions/workflows/ci.yml/badge.svg)](https://github.com/SamuiRo/EAKomadori/actions/workflows/ci.yml)
 
-EAVexa renders high-quality social images and deterministic videos from HTML templates.
+*Komadori, Japanese for frame-by-frame shooting. Also a small bird with a loud song.*
+
+EAKomadori renders high-quality social images and deterministic videos from HTML templates.
 
 It uses Playwright + Chromium for pixel-accurate HTML rendering. Image jobs export PNG files. Video jobs capture PNG frames from the same HTML template and encode them with FFmpeg.
+
+> Formerly **EAVexa**. The old command, `EAVEXA_*` variables, webhook headers and template
+> hooks still work as deprecated aliases — see [docs/renaming.md](docs/renaming.md).
 
 ## What It Does
 
@@ -14,7 +19,7 @@ It uses Playwright + Chromium for pixel-accurate HTML rendering. Image jobs expo
   carousel) in one command — vector with selectable text, or flat (one picture per page)
   for LinkedIn, which drops masked backgrounds of vector PDFs.
 - Render an EANyra content draft's carousel straight from its media plan and attach the
-  PDF/previews back to the draft (`eavexa draft <id>`).
+  PDF/previews back to the draft (`eakomadori draft <id>`).
 - Support local fonts, images, SVG, CSS, and JavaScript-driven layouts.
 - Composite embedded `<video>` footage deterministically — paused and seeked per captured
   frame, looping clips shorter than the render, with no template code required.
@@ -113,11 +118,12 @@ Start here:
 - [HTML to video rendering](docs/video_rendering.md)
 - [Architecture](docs/architecture.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Renamed from EAVexa: new names and aliases](docs/renaming.md)
 
 ## Project Layout
 
 ```text
-EAVexa/
+EAKomadori/
   data/
     jobs.json
     jobs.example.json

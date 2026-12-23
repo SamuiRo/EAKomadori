@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: EAVexa HTTP API
+  title: EAKomadori HTTP API
   description: >
     Render HTML templates to PNG images and MP4/WebM/MOV/MKV videos.
     See docs/api.md for narrative documentation and n8n examples.
@@ -231,7 +231,7 @@ paths:
         '200': { description: OK }
   /v1/version:
     get:
-      summary: eavexa / Node / Playwright versions
+      summary: eakomadori / Node / Playwright versions
       security: [ { ApiKeyAuth: [] }, {} ]
       responses:
         '200': { description: OK }
@@ -254,7 +254,7 @@ components:
       type: apiKey
       in: header
       name: X-API-Key
-      description: Required on every /v1/* route only when EAVEXA_API_KEY is set.
+      description: Required on every /v1/* route only when EAKOMADORI_API_KEY is set.
     ResultToken:
       type: apiKey
       in: query

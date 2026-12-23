@@ -1,6 +1,6 @@
-# EAVexa → Pipeline Integration Plan
+# EAKomadori → Pipeline Integration Plan
 
-> План доопрацювання EAVexa для використання в автоматизованих pipelines
+> План доопрацювання EAKomadori для використання в автоматизованих pipelines
 > (n8n, Make, Zapier, Airflow, GitHub Actions, будь-який HTTP-клієнт).
 >
 > **Це документ «чому і що».** Технічна специфікація під реалізацію —
@@ -12,7 +12,7 @@
 
 ## 1. Де ми зараз
 
-EAVexa сьогодні — це **однократний CLI-батч**, а не сервіс:
+EAKomadori сьогодні — це **однократний CLI-батч**, а не сервіс:
 
 | Аспект | Поточний стан | Чому це блокує pipeline |
 | --- | --- | --- |
@@ -215,7 +215,7 @@ src/core/
    `TEMPLATES_DIR`, з нормалізацією шляху (path traversal).
 3. **Результат у пам'яті за замовчуванням.** `render_html()` вже повертає Buffer для PNG;
    для відео — читати готовий файл у Buffer і видаляти tmp. Диск — лише один із бекендів.
-4. **Робота в tmpdir.** Кадри відео → `os.tmpdir()/eavexa-<uuid>/`, не в `data/outputs`.
+4. **Робота в tmpdir.** Кадри відео → `os.tmpdir()/eakomadori-<uuid>/`, не в `data/outputs`.
    Обов'язкове прибирання у `finally` + прибиральник осиротілих директорій при старті.
 
 Рефактор існуючого: `RenderOrchestrator` починає викликати `RenderService` замість
@@ -236,12 +236,12 @@ src/cli/
 ```bash
 # n8n Execute Command node — stdin/stdout, без файлів
 echo '{"template":{"html":"<h1>{{T}}</h1>"},"format":"story","vars":{"T":"Hi"}}' \
-  | eavexa render --stdin --out - --json > out.png
+  | eakomadori render --stdin --out - --json > out.png
 
-eavexa render --template story_pricing_pro --format story --var TITLE="Pro" --out ./pro.png
-eavexa render --jobs ./jobs.json --json          # поточний режим, але з JSON-виводом
-eavexa serve --port 8080
-eavexa validate --jobs ./jobs.json               # dry-run, лише валідація
+eakomadori render --template story_pricing_pro --format story --var TITLE="Pro" --out ./pro.png
+eakomadori render --jobs ./jobs.json --json          # поточний режим, але з JSON-виводом
+eakomadori serve --port 8080
+eakomadori validate --jobs ./jobs.json               # dry-run, лише валідація
 ```
 
 Правила:
@@ -290,7 +290,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY src ./src
 ENV NODE_ENV=production \
-    EAVEXA_PORT=8080 \
+    EAKOMADORI_PORT=8080 \
     RENDER_CONCURRENCY=2 \
     TEMPLATES_DIR=/templates \
     OUTPUT_DIR=/outputs
@@ -300,8 +300,8 @@ HEALTHCHECK --interval=30s CMD node -e "fetch('http://127.0.0.1:8080/healthz').t
 CMD ["node", "src/cli/cli.js", "serve"]
 ```
 
-Плюс `docker-compose.yml` з готовим стеком **n8n + eavexa** в одній мережі — щоб з n8n можна було
-одразу звертатись на `http://eavexa:8080/v1/render`. Це найкраща «демка» проєкту.
+Плюс `docker-compose.yml` з готовим стеком **n8n + eakomadori** в одній мережі — щоб з n8n можна було
+одразу звертатись на `http://eakomadori:8080/v1/render`. Це найкраща «демка» проєкту.
 
 Важливо: `--no-sandbox` уже є в аргументах запуску, але для Docker краще додати
 `--disable-gpu`, `--shm-size=1g` у compose (інакше Chromium падає на великих сторінках),
@@ -330,19 +330,19 @@ CMD ["node", "src/cli/cli.js", "serve"]
 
 ### Фаза 6 — Нативна n8n-нода (опційно, 1–2 дні)
 
-Після Фази 3 EAVexa **вже повністю використовується** в n8n через HTTP Request node.
+Після Фази 3 EAKomadori **вже повністю використовується** в n8n через HTTP Request node.
 Окрема нода — це UX-цукор, не необхідність.
 
 ```text
-n8n-nodes-eavexa/
-  credentials/EAVexaApi.credentials.ts   # baseUrl + apiKey
-  nodes/EAVexa/EAVexa.node.ts            # resource: image|video, operation: render
-  nodes/EAVexa/EAVexa.node.json
+n8n-nodes-eakomadori/
+  credentials/EAKomadoriApi.credentials.ts   # baseUrl + apiKey
+  nodes/EAKomadori/EAKomadori.node.ts            # resource: image|video, operation: render
+  nodes/EAKomadori/EAKomadori.node.json
 ```
 
 Фішки, які дає нода: dropdown форматів (тягне `/v1/formats`), dropdown шаблонів
 (`/v1/templates`), автоматичне перетворення відповіді в n8n binary, вбудований polling
-для async-джобів. Публікація в npm як `n8n-nodes-eavexa` з ключовим словом
+для async-джобів. Публікація в npm як `n8n-nodes-eakomadori` з ключовим словом
 `n8n-community-node-package`.
 
 ---
@@ -351,9 +351,9 @@ n8n-nodes-eavexa/
 
 | Змінна | Дефолт | Призначення |
 | --- | --- | --- |
-| `EAVEXA_PORT` | `8080` | порт HTTP |
-| `EAVEXA_HOST` | `0.0.0.0` | інтерфейс |
-| `EAVEXA_API_KEY` | — | якщо задано — вимагається `X-API-Key` |
+| `EAKOMADORI_PORT` | `8080` | порт HTTP |
+| `EAKOMADORI_HOST` | `0.0.0.0` | інтерфейс |
+| `EAKOMADORI_API_KEY` | — | якщо задано — вимагається `X-API-Key` |
 | `RENDER_CONCURRENCY` | `2` | паралельних рендерів |
 | `QUEUE_MAX` | `50` | глибина черги перед `503` |
 | `RENDER_TIMEOUT_MS` | `60000` | ліміт одного рендеру |
@@ -376,13 +376,13 @@ n8n-nodes-eavexa/
 ## 7. Підсумковий цільовий layout
 
 ```text
-EAVexa/
+EAKomadori/
   Dockerfile
-  docker-compose.yml            # eavexa + n8n демо-стек
+  docker-compose.yml            # eakomadori + n8n демо-стек
   .env.example
   src/
     cli/
-      cli.js                    # bin: eavexa
+      cli.js                    # bin: eakomadori
       commands/{render,serve,validate}.js
     server/
       server.js
@@ -443,7 +443,7 @@ EAVexa/
 [Google Sheets: read row]  → { title, price, lang }
       ↓
 [HTTP Request]
-   POST http://eavexa:8080/v1/render
+   POST http://eakomadori:8080/v1/render
    Headers: X-API-Key: {{$credentials.key}}
    Body: {
      "template": { "name": "story_pricing_pro" },

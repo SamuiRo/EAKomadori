@@ -1,8 +1,8 @@
 # Architecture
 
-EAVexa is a Node.js ESM application. It renders HTML templates through Playwright and optionally encodes video through FFmpeg.
+EAKomadori is a Node.js ESM application. It renders HTML templates through Playwright and optionally encodes video through FFmpeg.
 
-As of Крок 4 (see `docs/specification.md`), all rendering — the `eavexa` CLI, the HTTP
+As of Крок 4 (see `docs/specification.md`), all rendering — the `eakomadori` CLI, the HTTP
 server, and the legacy `data/jobs.json` batch runner alike — goes through one core:
 `core/render_service.js`. Async jobs (`--callback-url`, or HTTP requests that qualify)
 are durable — a job's record and webhook delivery state live in `core/job_store.js`, not
@@ -10,15 +10,15 @@ just in memory, so they survive a process restart (see "Jobs & Webhooks" below).
 
 ## Entry Points
 
-`src/cli/cli.js` is the `eavexa` binary (`package.json` → `bin.eavexa`). It routes to one
+`src/cli/cli.js` is the `eakomadori` binary (`package.json` → `bin.eakomadori`). It routes to one
 of `src/cli/commands/{render,batch,templates,formats,doctor,jobs,serve}.js`. See `docs/cli.md`.
 
-`src/server/server.js` (`EAVexaServer`, started via `eavexa serve`) exposes the same core
+`src/server/server.js` (`EAKomadoriServer`, started via `eakomadori serve`) exposes the same core
 over HTTP — `POST /v1/render`, `GET /v1/jobs/*`, etc. See `docs/api.md`. Every HTTP request
 goes through the identical `normalize_request()` → `RenderService.render()`/`.submit()`
 path the CLI uses; the server adds routing, auth, streaming, and lifecycle on top.
 
-`src/index.js` (`npm start`) is now a one-line alias for `eavexa batch` — the legacy
+`src/index.js` (`npm start`) is now a one-line alias for `eakomadori batch` — the legacy
 `data/jobs.json` workflow lives entirely in `cli/commands/batch.js`:
 
 1. Print the banner.
@@ -40,7 +40,7 @@ src/
     commands/
       render.js  batch.js  templates.js  formats.js  doctor.js  jobs.js  serve.js
   server/
-    server.js                # EAVexaServer: node:http, lifecycle, graceful shutdown
+    server.js                # EAKomadoriServer: node:http, lifecycle, graceful shutdown
     router.js                # minimal method+path router with :params
     public_url.js            # resolves the base URL for result.url / poll_url
     idempotency_store.js     # in-memory Idempotency-Key -> response cache
@@ -65,6 +65,7 @@ src/
   config/
     app_config.js
     render_config.js
+    legacy_names.js          # deprecated EAVexa-era names and how they are read
     video_config.js
   modules/
     jobs/
@@ -90,21 +91,22 @@ src/
 
 | Module | Responsibility |
 | --- | --- |
-| `src/index.js` | One-line alias for `eavexa batch` (`npm start`). |
-| `cli/cli.js` | `eavexa` bin entry — routes to a command module, top-level `--help`, exit-code mapping. |
+| `src/index.js` | One-line alias for `eakomadori batch` (`npm start`). |
+| `cli/cli.js` | `eakomadori` bin entry — routes to a command module, top-level `--help`, exit-code mapping. |
+| `cli/eavexa.js` | Deprecated `eavexa` bin entry — a hint for interactive terminals, then `cli.js`. |
 | `cli/args.js` | Dependency-free flag parser: `--k v`, `--k=v`, booleans, repeatable flags, short aliases. |
 | `cli/output.js` | stdout/stderr discipline: human / `--json` / raw-stdout (`-o -`) modes. |
-| `cli/commands/render.js` | `eavexa render` — one-off render from a template/file/url/stdin/full request document. |
-| `cli/commands/batch.js` | `eavexa batch` — the `data/jobs.json` workflow (also used by `npm start`). |
-| `cli/commands/templates.js` | `eavexa templates list\|show`. |
-| `cli/commands/formats.js` | `eavexa formats`. |
-| `cli/commands/doctor.js` | `eavexa doctor` — environment/dependency checks, exits `4` on failure. |
-| `cli/commands/draft.js` | `eavexa draft <id>` — render an EANyra draft's carousel and attach it to the draft (see `docs/drafts.md`). |
-| `cli/commands/jobs.js` | `eavexa jobs list\|show\|cancel\|prune\|stats` — inspect/manage async job records. |
-| `cli/commands/serve.js` | `eavexa serve` — starts `EAVexaServer`, wires `SIGTERM`/`SIGINT` to graceful shutdown. |
-| `server/server.js` | `EAVexaServer` — node:http wrapper: request routing, auth, graceful shutdown, ties every route module together. |
+| `cli/commands/render.js` | `eakomadori render` — one-off render from a template/file/url/stdin/full request document. |
+| `cli/commands/batch.js` | `eakomadori batch` — the `data/jobs.json` workflow (also used by `npm start`). |
+| `cli/commands/templates.js` | `eakomadori templates list\|show`. |
+| `cli/commands/formats.js` | `eakomadori formats`. |
+| `cli/commands/doctor.js` | `eakomadori doctor` — environment/dependency checks, exits `4` on failure. |
+| `cli/commands/draft.js` | `eakomadori draft <id>` — render an EANyra draft's carousel and attach it to the draft (see `docs/drafts.md`). |
+| `cli/commands/jobs.js` | `eakomadori jobs list\|show\|cancel\|prune\|stats` — inspect/manage async job records. |
+| `cli/commands/serve.js` | `eakomadori serve` — starts `EAKomadoriServer`, wires `SIGTERM`/`SIGINT` to graceful shutdown. |
+| `server/server.js` | `EAKomadoriServer` — node:http wrapper: request routing, auth, graceful shutdown, ties every route module together. |
 | `server/router.js` | Minimal method+path router with `:param` segments — no dependencies. |
-| `server/public_url.js` | Resolves the base URL for `result.url`/`poll_url` (`EAVEXA_PUBLIC_URL`, else `Host`/`X-Forwarded-*`). |
+| `server/public_url.js` | Resolves the base URL for `result.url`/`poll_url` (`EAKOMADORI_PUBLIC_URL`, else `Host`/`X-Forwarded-*`). |
 | `server/idempotency_store.js` | In-memory `Idempotency-Key` → response cache, TTL-bounded. |
 | `server/middleware/*.js` | `request_id` (X-Request-Id), `auth` (X-API-Key), `limits` (body size + JSON parsing), `errors` (RenderError → §7.7 JSON envelope). |
 | `server/routes/render.js` | `POST /v1/render`, `POST /v1/templates/:name/render` — sync/async branching, idempotency, persists a job record for sync HTTP renders too. |
@@ -126,6 +128,7 @@ src/
 | `core/ids.js` | Monotonic, lexicographically sortable IDs (`r_`/`j_`/`d_`) — no dependencies. |
 | `config/app_config.js` | Centralized paths and environment-backed configuration. |
 | `config/render_config.js` | Predefined image/video dimensions, `WxH@dpr` string parsing, and viewport options. |
+| `config/legacy_names.js` | Every name from before the rename that still works (variables, webhook headers, template hooks), in one place. See `docs/renaming.md`. |
 | `config/video_config.js` | Supported video output extensions. |
 | `modules/jobs/job_loader.js` | Read and validate `data/jobs.json`. |
 | `modules/jobs/render_job_builder.js` | Convert user jobs into raw render requests (`{ source, format, vars, video, output }`) for `RenderService`. |
@@ -147,8 +150,8 @@ src/
 ## Render Flow
 
 Three front-ends build a raw request and hand it to the same `RenderService.render()`:
-`eavexa render` (flags -> request), `eavexa batch` / `data/jobs.json` (one request per
-job via `RenderJobBuilder`), and `eavexa serve` (`server/routes/render.js`).
+`eakomadori render` (flags -> request), `eakomadori batch` / `data/jobs.json` (one request per
+job via `RenderJobBuilder`), and `eakomadori serve` (`server/routes/render.js`).
 
 ```text
 data/jobs.json
@@ -179,7 +182,7 @@ data/jobs.json
 5. Waits for network idle and fonts, each bounded by its own timeout.
 6. Pauses, mutes, and freezes every `<video>` on its first frame, bounded by
    `VIDEO_TAG_TIMEOUT_MS` — the counterpart to screenshotting with
-   `animations: 'disabled'`. Elements marked `data-eavexa-skip` are left alone.
+   `animations: 'disabled'`. Elements marked `data-eakomadori-skip` are left alone.
 7. Captures a PNG screenshot.
 
 `image_renderer.js` `render_pdf()` (requests with `slides`, or a `.pdf` output):
@@ -212,7 +215,7 @@ data/jobs.json
    - pauses Web Animations and sets their `currentTime`;
    - seeks each `<video>` to `frame_time_s % video.duration` and awaits the `seeked`
      event, so short clips loop and the screenshot never races a decoding frame;
-   - calls `window.eavexa_render_frame(...)` when provided;
+   - calls `window.eakomadori_render_frame(...)` when provided;
    - captures `frame_000000.png`, `frame_000001.png`, and so on;
    - reports progress via `on_progress({ phase, current, total, ratio })`.
 6. Calls `FfmpegEncoder`, writing directly to a `TMP_DIR` temp path.
@@ -247,18 +250,18 @@ mid-render reflects the current phase/ratio.
 2. `notifier.resume_pending()` — jobs whose webhook retry was scheduled by a `setTimeout`
    in a since-exited process (retry timers are `unref()`'d, so they never keep a one-shot
    CLI invocation alive) get a fresh delivery attempt.
-3. Orphaned `.eavexa_*` frame directories under `TMP_DIR` are removed.
+3. Orphaned `.eakomadori_*` frame directories under `TMP_DIR` are removed.
 
 **Cancellation** — `RenderService.cancel(job_id)` aborts the job's `AbortSignal` (wired
 into `RenderQueue.enqueue()`) and waits for the run to actually settle before recording
 `status: 'cancelled'`, so a cancel racing against natural completion can never clobber a
 successful result. This only works within the process actually executing the job. Since
-`eavexa serve` is a single process holding all job state, `DELETE /v1/jobs/:id` is fully
+`eakomadori serve` is a single process holding all job state, `DELETE /v1/jobs/:id` is fully
 reliable there — the limitation only bites across separate CLI invocations, which don't
 share memory.
 
 **Webhook delivery** (`core/webhook_notifier.js`) — HMAC-SHA256 signs
-`"<timestamp>.<raw_body>"` into `X-EAVexa-Signature` when `WEBHOOK_SECRET` is set; retries
+`"<timestamp>.<raw_body>"` into `X-EAKomadori-Signature` when `WEBHOOK_SECRET` is set; retries
 on network errors, timeouts, `408`/`429`/`5xx` with backoff `1s → 5s → 20s → 60s → 300s`
 (`WEBHOOK_MAX_ATTEMPTS`, default 5); any other `4xx` is recorded `failed_permanent`
 immediately (no retry). `file:`/`ftp:` URLs and the cloud metadata address
@@ -269,7 +272,7 @@ control everything else. Every attempt is appended to `job.callback.attempts[]`.
 
 ## HTTP Server
 
-`EAVexaServer` (`server/server.js`) is a thin `node:http` wrapper: a request comes in,
+`EAKomadoriServer` (`server/server.js`) is a thin `node:http` wrapper: a request comes in,
 `server/router.js` matches it to a handler in `server/routes/*.js`, which builds a raw
 request and calls `RenderService.render()`/`.submit()` — the exact same core the CLI uses.
 
@@ -278,7 +281,7 @@ an actual inbound HTTP request to make sense:
 
 - **`result.url`** — `core/render_service.js` builds it from
   `request.origin.public_base_url` (see `server/public_url.js`:
-  `EAVEXA_PUBLIC_URL` if set, else the request's own `Host`/`X-Forwarded-*`). CLI/jobs.json
+  `EAKOMADORI_PUBLIC_URL` if set, else the request's own `Host`/`X-Forwarded-*`). CLI/jobs.json
   renders never set `origin.public_base_url`, so `result.url` stays `null` for them — this
   is intentional (`docs/decisions.md` §Р2.1), not a bug.
 - **A job record for every sync HTTP render.** `server/routes/render.js` persists a
@@ -295,7 +298,7 @@ an actual inbound HTTP request to make sense:
 - **Streaming** — `GET /v1/jobs/:id/result` always uses `fs.createReadStream`, supports
   `Range` (`206`) and `ETag`/`If-None-Match` (`304`), and never compresses (there is no
   compression middleware anywhere in this server).
-- **Graceful shutdown** — `EAVexaServer.close()` stops accepting new connections
+- **Graceful shutdown** — `EAKomadoriServer.close()` stops accepting new connections
   (`http.Server.close()`), polls `RenderQueue.stats()` until it's empty or
   `SHUTDOWN_GRACE_MS` elapses, then closes the browser pool. Wired to `SIGTERM`/`SIGINT`
   by `cli/commands/serve.js`; idempotent and directly unit-tested (`test/server/shutdown.test.js`)
@@ -320,25 +323,26 @@ Current environment-backed settings (see `.env.example`):
 | `RENDER_CONCURRENCY` / `VIDEO_CONCURRENCY` | `RenderQueue` lane concurrency (default `3` / `1`). |
 | `QUEUE_MAX` | Max combined queued+running renders before `QUEUE_FULL` (default `100`). |
 | `RENDER_TIMEOUT_MS` | Default per-render timeout enforced by the queue (default `60000`). |
-| `SYNC_MAX_COST` | Frame-count threshold above which `normalize_request` marks a request `async` (default `90`). The HTTP server acts on this (auto-picks `202` vs. sync); the CLI doesn't — `eavexa render` always calls `render()` unless `--callback-url` is given, regardless of cost. |
+| `SYNC_MAX_COST` | Frame-count threshold above which `normalize_request` marks a request `async` (default `90`). The HTTP server acts on this (auto-picks `202` vs. sync); the CLI doesn't — `eakomadori render` always calls `render()` unless `--callback-url` is given, regardless of cost. |
 | `MAX_WIDTH` / `MAX_HEIGHT` | Max viewport dimensions (default `4096`). |
 | `MAX_VIDEO_DURATION` / `MAX_FPS` / `MAX_FRAMES` | Video limits enforced during request normalization. |
 | `MAX_SLIDES` | Max pages of one multi-page PDF render (`slides`), enforced during request normalization (default `100`). |
-| `EANYRA_MCP_URL` / `EANYRA_MCP_TOKEN` / `EANYRA_TIMEOUT_MS` | EANyra MCP endpoint, its Bearer token (secret), and the per-request timeout, for `eavexa draft` (see `docs/drafts.md`). |
+| `EANYRA_MCP_URL` / `EANYRA_MCP_TOKEN` / `EANYRA_TIMEOUT_MS` | EANyra MCP endpoint, its Bearer token (secret), and the per-request timeout, for `eakomadori draft` (see `docs/drafts.md`). |
 | `DRAFT_CAROUSEL_TEMPLATE` | Template for draft carousels when none is given (default `example-carousel`). |
 | `DRAFT_OUTPUT_DIR` | Folder for draft carousel files (e.g. EANyra's media folder); unset → `OUTPUT_DIR/drafts/draft_<id>/`. `--out-dir` / `out_dir` override it. |
 | `OUTPUT_DIR` / `OUTPUT_DIR_ALIAS` | Where artifacts are written, and the path a remote consumer (e.g. n8n in a container) should see instead. |
 | `TEMPLATES_DIR` / `BUILTIN_TEMPLATES_DIR` | User and builtin template registry roots. |
 | `JOB_STORE_DIR` | Where async job records live, one JSON file per job under a per-day folder (default `data/jobs`). |
 | `JOB_CACHE_SIZE` | LRU size for in-memory job records; older ones are re-read from disk (default `500`). |
-| `WEBHOOK_SECRET` | HMAC key for `X-EAVexa-Signature`. Unset = unsigned webhooks (logged once as a warning on first delivery attempt). |
+| `WEBHOOK_SECRET` | HMAC key for `X-EAKomadori-Signature`. Unset = unsigned webhooks (logged once as a warning on first delivery attempt). |
 | `WEBHOOK_MAX_ATTEMPTS` / `WEBHOOK_TIMEOUT_MS` | Delivery attempts before `failed_permanent` (default `5`), per-attempt timeout (default `10000`). |
 | `WEBHOOK_ALLOW_PRIVATE` / `WEBHOOK_ALLOWED_HOSTS` | Allow localhost/LAN webhook targets (default `true` — the common n8n-on-the-same-host case), or restrict to an explicit hostname allowlist. |
 | `TMP_DIR` | Where video frames and in-progress encodes live (default `os.tmpdir()`). |
 | `TEMPLATE_ALLOWED_HOSTS` | Optional comma-separated allowlist for `source.url` template fetches (SSRF guard). |
-| `EAVEXA_PORT` / `EAVEXA_HOST` | `eavexa serve` bind address (default `8123` / `127.0.0.1`). |
-| `EAVEXA_API_KEY` | If set, every `/v1/*` route requires a matching `X-API-Key`. Unset = open access. |
-| `EAVEXA_PUBLIC_URL` | Overrides the inferred base URL for `result.url`/`poll_url` — needed behind a reverse proxy or in a container where `Host` isn't reliable. |
+| `EAKOMADORI_PORT` / `EAKOMADORI_HOST` | `eakomadori serve` bind address (default `8123` / `127.0.0.1`). |
+| `DEFAULT_HOST` | Bind address when `EAKOMADORI_HOST` is unset (default `127.0.0.1`; the Docker image sets `0.0.0.0`). |
+| `EAKOMADORI_API_KEY` | If set, every `/v1/*` route requires a matching `X-API-Key`. Unset = open access. |
+| `EAKOMADORI_PUBLIC_URL` | Overrides the inferred base URL for `result.url`/`poll_url` — needed behind a reverse proxy or in a container where `Host` isn't reliable. |
 | `MAX_BODY_MB` | Max HTTP request body size before `PAYLOAD_TOO_LARGE` (default `10`). |
 | `SHUTDOWN_GRACE_MS` | How long graceful shutdown waits for in-flight renders (default `30000`). |
 | `IDEMPOTENCY_TTL_MS` | `Idempotency-Key` replay window (default `600000` = 10 min). |
@@ -401,13 +405,13 @@ the process then hangs on whatever the hook opened. Coverage:
   killed process) is picked up by a fresh `RenderService.start()` and turns into a
   delivered `render.failed(INTERRUPTED)` webhook;
 - `cli/args.js` — flag parsing (aliases, booleans, repeated flags, `--`);
-- `cli/commands/render.js` — spawns the real `eavexa` binary as a child process and
+- `cli/commands/render.js` — spawns the real `eakomadori` binary as a child process and
   asserts the actual stdout/stderr split for `--json` and `-o -`, plus exit codes;
 - `cli/commands/jobs.js` — `render --callback-url` followed by `jobs list/show/stats/prune`
   through the real CLI binary, including that `--dry-run` prunes nothing;
 - `server/router.js` — path-param extraction, `method_not_allowed` vs. no-match, static
   vs. dynamic segment precedence;
-- `server/server.test.js` — a real `EAVexaServer` hit with `fetch`: sync binary/base64/path
+- `server/server.test.js` — a real `EAKomadoriServer` hit with `fetch`: sync binary/base64/path
   responses with correct headers, `result.url` round-tripping back through
   `GET /v1/jobs/:id/result`, async `202` → webhook delivery, `Range`/`ETag`/`304`,
   `Idempotency-Key` replay, `DELETE` cancel-vs-delete, `output.type: s3` rejection, and
@@ -415,7 +419,7 @@ the process then hangs on whatever the hook opened. Coverage:
 - `server/shutdown.test.js` — `close()` drains an in-flight render before closing the
   browser pool, gives up cleanly after `grace_ms` when nothing's running, and is safe to
   call twice — tested by calling the method directly rather than sending OS signals;
-- `server/auth.test.js` — a real `eavexa serve` child process with `EAVEXA_API_KEY` set:
+- `server/auth.test.js` — a real `eakomadori serve` child process with `EAKOMADORI_API_KEY` set:
   401 without/with-wrong key, 200 with the right one, `/healthz` staying open, and a
   `?token=` signed with `RESULT_TOKEN_SECRET` substituting for the key on `/result`;
 - an integration smoke test that renders real PNGs and checks the **actual** pixel

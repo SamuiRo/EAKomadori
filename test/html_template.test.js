@@ -55,5 +55,5 @@ test('build_pdf_document isolates every page in its own sized srcdoc iframe', ()
   assert.match(doc, /srcdoc="&lt;p class=&quot;a&quot;&gt;&quot;one&quot; &amp; 1&lt;\/p&gt;"/);
   assert.match(doc, /width: 1080px; height: 1350px;/);
   assert.match(doc, /<title>T &lt;1&gt;<\/title>/);
-  assert.match(doc, /\.eavexa-page \+ \.eavexa-page \{ break-before: page; \}/);
+  assert.match(doc, /\.eakomadori-page \+ \.eakomadori-page \{ break-before: page; \}/);
 });

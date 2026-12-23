@@ -20,7 +20,7 @@ describe('video_renderer_video_tag', () => {
     await renderer.connect();
     fixture  = await make_test_video({ duration: 1, fps: 4, size: '32x32' });
     two_tone = await make_two_tone_video({ duration: 2, size: '32x32' });
-    work_dir = await mkdtemp(path.join(os.tmpdir(), 'eavexa-video-tag-test-'));
+    work_dir = await mkdtemp(path.join(os.tmpdir(), 'eakomadori-video-tag-test-'));
   });
 
   after(async () => {
@@ -61,8 +61,8 @@ describe('video_renderer_video_tag', () => {
     assert.ok(unique > 1, 'expected frames to differ once the video is seeked per captured frame');
   });
 
-  test('data-eavexa-skip opts a <video> out of automatic per-frame seeking', async () => {
-    const { total, unique } = await distinct_frame_count(html_with_video('data-eavexa-skip'));
+  test('data-eakomadori-skip opts a <video> out of automatic per-frame seeking', async () => {
+    const { total, unique } = await distinct_frame_count(html_with_video('data-eakomadori-skip'));
 
     assert.equal(total, 4);
     assert.equal(unique, 1, 'a skipped video should never be touched, so every frame stays identical');

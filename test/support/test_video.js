@@ -10,7 +10,7 @@ import ffmpeg_path from 'ffmpeg-static';
  * tests don't need a checked-in binary fixture.
  */
 export async function make_test_video({ duration = 1, fps = 4, size = '32x32' } = {}) {
-  const dir         = await mkdtemp(path.join(os.tmpdir(), 'eavexa-video-fixture-'));
+  const dir         = await mkdtemp(path.join(os.tmpdir(), 'eakomadori-video-fixture-'));
   const output_path = path.join(dir, 'test.mp4');
 
   await new Promise((resolve, reject) => {
@@ -48,7 +48,7 @@ export async function make_test_video({ duration = 1, fps = 4, size = '32x32' } 
  * @returns {Promise<{ path: string, url: string, duration: number, cleanup: Function }>}
  */
 export async function make_two_tone_video({ duration = 2, size = '32x32' } = {}) {
-  const dir         = await mkdtemp(path.join(os.tmpdir(), 'eavexa-two-tone-fixture-'));
+  const dir         = await mkdtemp(path.join(os.tmpdir(), 'eakomadori-two-tone-fixture-'));
   const output_path = path.join(dir, 'two_tone.mp4');
   const half        = duration / 2;
 

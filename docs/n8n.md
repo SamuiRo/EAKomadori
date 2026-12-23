@@ -2,7 +2,7 @@
 
 Two ready-to-import workflows live in `docs/n8n/`: `sync_image.json` (one HTTP node,
 blocking) and `async_video.json` (submit + Wait-for-webhook, non-blocking). Both assume
-EAVexa is reachable at `http://localhost:8123` — same-machine bare metal, the target
+EAKomadori is reachable at `http://localhost:8123` — same-machine bare metal, the target
 deployment (`docs/deployment.md`).
 
 > **Node schema caveat:** these were hand-written against a recent n8n HTTP
@@ -25,9 +25,9 @@ NODE_OPTIONS=--max-old-space-size=2048
 ## Import
 
 n8n → Workflows → **Import from File** → pick `docs/n8n/sync_image.json` or
-`async_video.json`. Both need an `EAVEXA_API_KEY` environment variable available to n8n
-if you've set one on the EAVexa side (n8n → Settings → Environment Variables, or your
-process manager's env) — if you haven't set `EAVEXA_API_KEY` at all, delete the
+`async_video.json`. Both need an `EAKOMADORI_API_KEY` environment variable available to n8n
+if you've set one on the EAKomadori side (n8n → Settings → Environment Variables, or your
+process manager's env) — if you haven't set `EAKOMADORI_API_KEY` at all, delete the
 `X-API-Key` header parameter from the HTTP Request node, it's a no-op either way.
 
 ## `sync_image.json` — one request, blocking
@@ -45,12 +45,12 @@ Sheets, a database node, a webhook trigger). The HTTP Request node:
 | URL | `http://localhost:8123/v1/templates/story_pricing_pro/render` |
 | Body | JSON: `{ "TITLE": "{{$json.title}}", "PRICE": "{{$json.price}}" }` |
 | Response Format | **File** (so the node output is a binary item, ready for e.g. Telegram `sendPhoto`) |
-| Header (optional) | `X-API-Key: {{$env.EAVEXA_API_KEY}}` |
+| Header (optional) | `X-API-Key: {{$env.EAKOMADORI_API_KEY}}` |
 
 Add whatever comes after — Telegram, Slack, S3 upload, etc. — reading the binary output
 of this node directly.
 
-Swap `story_pricing_pro` for your own template name (`eavexa templates list` to see
+Swap `story_pricing_pro` for your own template name (`eakomadori templates list` to see
 what's registered), and the format via `?format=` if it shouldn't use the template's
 `default_format`.
 
@@ -67,7 +67,7 @@ what's registered), and the format via `?format=` if it shouldn't use the templa
 
 The trick that makes this non-blocking: `$execution.resumeUrl` is a URL n8n reserves for
 *this specific paused execution* before it even reaches the Wait node — you send that URL
-to EAVexa as `callback_url`, EAVexa POSTs to it whenever the render finishes (possibly
+to EAKomadori as `callback_url`, EAKomadori POSTs to it whenever the render finishes (possibly
 minutes later, possibly after this n8n process restarts), and n8n resumes exactly this
 workflow run at the Wait node with the webhook body as its output.
 
@@ -93,23 +93,23 @@ output in the n8n editor.)
 response with `row_id` (or whatever you put there) without any state kept in n8n itself.
 
 **Why this beats the CLI's `--callback-url` from inside n8n**: an Execute Command node
-running `eavexa render --callback-url ...` still blocks until that child process exits —
-the CLI can't return early. The HTTP Request node above returns the moment EAVexa accepts
+running `eakomadori render --callback-url ...` still blocks until that child process exits —
+the CLI can't return early. The HTTP Request node above returns the moment EAKomadori accepts
 the job (`202`), and n8n's own Wait mechanism — not a held-open connection — is what
 resumes the workflow later. See `docs/cli.md` → "Using from n8n today" for when the CLI
 path is still the right tool (renders triggered by something other than n8n itself).
 
 ## Troubleshooting
 
-- **`ECONNREFUSED`** — `eavexa serve` isn't running, or `EAVEXA_HOST`/port don't match
-  the URL in the HTTP Request node. `eavexa doctor` on the EAVexa side doesn't check this
+- **`ECONNREFUSED`** — `eakomadori serve` isn't running, or `EAKOMADORI_HOST`/port don't match
+  the URL in the HTTP Request node. `eakomadori doctor` on the EAKomadori side doesn't check this
   (it's not a dependency check); confirm with `curl http://localhost:8123/healthz`.
-- **`401`** — `EAVEXA_API_KEY` is set on the EAVexa side but the request has no (or the
+- **`401`** — `EAKOMADORI_API_KEY` is set on the EAKomadori side but the request has no (or the
   wrong) `X-API-Key` header.
-- **Wait node never resumes** — check `eavexa jobs list --status failed` /
-  `eavexa jobs show <id>` for the job; if `callback.state` is `failed_permanent` or stuck
+- **Wait node never resumes** — check `eakomadori jobs list --status failed` /
+  `eakomadori jobs show <id>` for the job; if `callback.state` is `failed_permanent` or stuck
   `pending`, the webhook delivery itself is the problem, not n8n. `POST
   /v1/jobs/:id/retry-callback` forces a fresh attempt without re-rendering.
 - **Video too slow / times out in an unrelated way** — nothing on the n8n side times out
   waiting on a Wait node (it can wait indefinitely), so this usually means the render
-  itself is failing; check `eavexa jobs show <id>` for `error`.
+  itself is failing; check `eakomadori jobs show <id>` for `error`.

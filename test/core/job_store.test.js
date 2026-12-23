@@ -8,7 +8,7 @@ import FileJobStore from '../../src/core/job_store.js';
 import { new_job_id } from '../../src/core/ids.js';
 
 async function make_store(overrides = {}) {
-  const dir = await mkdtemp(path.join(tmpdir(), 'eavexa-jobstore-'));
+  const dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-jobstore-'));
   return { store: new FileJobStore({ dir, ...overrides }), dir };
 }
 

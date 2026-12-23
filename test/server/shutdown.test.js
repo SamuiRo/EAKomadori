@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'path';
 import { mkdtemp, mkdir, writeFile, rm } from 'fs/promises';
 import { tmpdir } from 'os';
-import EAVexaServer from '../../src/server/server.js';
+import EAKomadoriServer from '../../src/server/server.js';
 import RenderService from '../../src/core/render_service.js';
 import TemplateRegistry from '../../src/core/template_registry.js';
 import BrowserPool from '../../src/core/browser_pool.js';
@@ -12,9 +12,9 @@ import StorageAdapter from '../../src/core/storage_adapter.js';
 import FileJobStore from '../../src/core/job_store.js';
 
 async function build_server() {
-  const output_dir  = await mkdtemp(path.join(tmpdir(), 'eavexa-shutdown-out-'));
-  const job_dir     = await mkdtemp(path.join(tmpdir(), 'eavexa-shutdown-jobs-'));
-  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-shutdown-tpl-'));
+  const output_dir  = await mkdtemp(path.join(tmpdir(), 'eakomadori-shutdown-out-'));
+  const job_dir     = await mkdtemp(path.join(tmpdir(), 'eakomadori-shutdown-jobs-'));
+  const builtin_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-shutdown-tpl-'));
 
   await mkdir(path.join(builtin_dir, 'greet'), { recursive: true });
   await writeFile(path.join(builtin_dir, 'greet', 'template.html'), '<html><body style="margin:0;background:#000"></body></html>', 'utf-8');
@@ -27,7 +27,7 @@ async function build_server() {
     job_store: new FileJobStore({ dir: job_dir }),
   });
 
-  const server = new EAVexaServer({ service, port: 0, host: '127.0.0.1' });
+  const server = new EAKomadoriServer({ service, port: 0, host: '127.0.0.1' });
   await server.listen();
 
   return {

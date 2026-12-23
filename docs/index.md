@@ -1,12 +1,12 @@
-# EAVexa Documentation
+# EAKomadori Documentation
 
-This documentation explains how to use, extend, and troubleshoot EAVexa.
+This documentation explains how to use, extend, and troubleshoot EAKomadori.
 
 ## User Guides
 
 - [Getting started](getting_started.md) - install, configure, and run the renderer.
-- [CLI](cli.md) - `eavexa render`/`batch`/`templates`/`formats`/`doctor`/`jobs`/`serve`, one-off and pipeline use.
-- [HTTP API](api.md) - `eavexa serve`: `/v1/render`, `/v1/jobs/*`, webhooks, n8n examples.
+- [CLI](cli.md) - `eakomadori render`/`batch`/`templates`/`formats`/`doctor`/`jobs`/`serve`, one-off and pipeline use.
+- [HTTP API](api.md) - `eakomadori serve`: `/v1/render`, `/v1/jobs/*`, webhooks, n8n examples.
 - [Deployment](deployment.md) - bare metal (systemd/NSSM/Task Scheduler/pm2) and Docker.
 - [n8n integration](n8n.md) - ready-to-import workflows for sync and async rendering.
 - [Jobs configuration](jobs.md) - every supported `data/jobs.json` field.
@@ -14,14 +14,15 @@ This documentation explains how to use, extend, and troubleshoot EAVexa.
 - [HTML templates](templates.md) - how to structure HTML, assets, fonts, video files, placeholders, and the `template.json` manifest.
 - [HTML to video rendering](video_rendering.md) - deterministic animation rendering, embedded `<video>` footage, and FFmpeg output.
 - [Troubleshooting](troubleshooting.md) - common failures and fixes.
+- [Renamed from EAVexa](renaming.md) - new names, the deprecated aliases that still work, upgrading.
 
 ## Maintainer Guides
 
 - [Architecture](architecture.md) - source layout, render flow, and module responsibilities.
 
-## EAVexa 2.0 — Pipeline Integration
+## EAKomadori 2.0 — Pipeline Integration
 
-**Released as 2.0.0, current line 2.5.x** (2.2.0 added multi-page PDF output for
+**Released as 2.0.0, current line 2.6.x** (2.2.0 added multi-page PDF output for
 carousels, 2.3.0 the EANyra draft → carousel flow) — see [CHANGELOG.md](../CHANGELOG.md). Крок 0-5
 done (fixes, core, CLI, async jobs + webhooks, HTTP server, deployment docs), plus CI and
 versioning from Крок 6. S3/push storage drivers, `/metrics`, rate limiting, and
@@ -44,7 +45,7 @@ had never actually loaded — see [video_rendering.md](video_rendering.md#video-
 
 ## Main Concepts
 
-EAVexa has three main concepts:
+EAKomadori has three main concepts:
 
 - A job describes what to render.
 - A template is the HTML file used as the visual source.
@@ -59,4 +60,4 @@ Image jobs and video jobs share the same template and format system. Video jobs 
 3. Run `npm start`.
 4. Collect outputs from `data/outputs/<job_id>/`.
 
-For video jobs, design animations around `window.eavexa_render_frame(...)` for repeatable frame-perfect output.
+For video jobs, design animations around `window.eakomadori_render_frame(...)` for repeatable frame-perfect output.

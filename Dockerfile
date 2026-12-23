@@ -10,9 +10,10 @@ RUN npm ci --omit=dev
 
 COPY . .
 
+# DEFAULT_HOST, not EAKOMADORI_HOST: a baked-in EAKOMADORI_HOST would silently beat
+# the deprecated EAVEXA_HOST that an existing deployment may pass to the container.
 ENV NODE_ENV=production \
-    EAVEXA_HOST=0.0.0.0 \
-    EAVEXA_PORT=8123 \
+    DEFAULT_HOST=0.0.0.0 \
     CHROME_SANDBOX=auto
 
 EXPOSE 8123

@@ -20,9 +20,9 @@ const COMMANDS = {
   draft: draft_command,
 };
 
-const HELP = `EAVexa — render HTML templates to PNG images, multi-page PDFs and MP4/WebM/MOV/MKV videos.
+const HELP = `EAKomadori — render HTML templates to PNG images, multi-page PDFs and MP4/WebM/MOV/MKV videos.
 
-Usage: eavexa <command> [options]
+Usage: eakomadori <command> [options]
 
 Commands:
   render      Render a single template to an image, a video or a multi-page PDF
@@ -34,7 +34,7 @@ Commands:
   jobs        list | show | cancel | prune | stats — async job records
   serve       Start the HTTP API server (see docs/api.md)
 
-Run "eavexa <command> --help" for command-specific options.`;
+Run "eakomadori <command> --help" for command-specific options.`;
 
 async function main() {
   const [command_name, ...rest] = process.argv.slice(2);
@@ -47,7 +47,7 @@ async function main() {
   const command = COMMANDS[command_name];
 
   if (!command) {
-    process.stderr.write(`Unknown command "${command_name}". Run "eavexa --help" for usage.\n`);
+    process.stderr.write(`Unknown command "${command_name}". Run "eakomadori --help" for usage.\n`);
     process.exitCode = 2;
     return;
   }

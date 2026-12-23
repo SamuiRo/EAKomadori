@@ -23,7 +23,7 @@ describe('draft_carousel_runner', () => {
   let example;
 
   before(async () => {
-    output_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-out-'));
+    output_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-drafts-out-'));
     service = new RenderService({
       registry: new TemplateRegistry({ builtin_dir: BUILTIN_DIR, user_dir: null }),
       pool:     new BrowserPool(),
@@ -81,7 +81,7 @@ describe('draft_carousel_runner', () => {
   });
 
   test('with an output folder the PDF and previews land in it and the draft gets their full paths', async () => {
-    const media_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-media-'));
+    const media_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-drafts-media-'));
 
     try {
       await with_eanyra({ drafts: { 1: structuredClone(example) }, document_file: true }, async (eanyra, runner) => {
@@ -101,8 +101,8 @@ describe('draft_carousel_runner', () => {
   });
 
   test('the runner default folder (DRAFT_OUTPUT_DIR) applies unless out_dir or an explicit output is given', async () => {
-    const default_dir = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-default-'));
-    const other_dir   = await mkdtemp(path.join(tmpdir(), 'eavexa-drafts-other-'));
+    const default_dir = await mkdtemp(path.join(tmpdir(), 'eakomadori-drafts-default-'));
+    const other_dir   = await mkdtemp(path.join(tmpdir(), 'eakomadori-drafts-other-'));
 
     try {
       const runner = new DraftCarouselRunner({ service, out_dir: default_dir });

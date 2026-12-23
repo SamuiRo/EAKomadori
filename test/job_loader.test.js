@@ -12,7 +12,7 @@ function write_jobs_file(dir, jobs) {
 }
 
 test('rejects an image job with a non-image output extension (B10)', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eavexa-jobloader-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'eakomadori-jobloader-'));
 
   try {
     const jobs_file = write_jobs_file(dir, [
@@ -29,7 +29,7 @@ test('rejects an image job with a non-image output extension (B10)', async () =>
 });
 
 test('accepts a .png image job', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eavexa-jobloader-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'eakomadori-jobloader-'));
 
   try {
     const jobs_file = write_jobs_file(dir, [
@@ -44,7 +44,7 @@ test('accepts a .png image job', async () => {
 });
 
 test('accepts a .pdf job with slides', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eavexa-jobloader-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'eakomadori-jobloader-'));
 
   try {
     const jobs_file = write_jobs_file(dir, [
@@ -59,7 +59,7 @@ test('accepts a .pdf job with slides', async () => {
 });
 
 test('rejects a job with slides that does not output .pdf', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'eavexa-jobloader-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'eakomadori-jobloader-'));
 
   try {
     const jobs_file = write_jobs_file(dir, [
