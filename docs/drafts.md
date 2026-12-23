@@ -1,7 +1,7 @@
 # Drafts → carousel (EANyra)
 
 EAKomadori can render the carousel of a content draft kept in
-[EANyra](https://github.com/SamuiRo/EANyra) and attach the result to that draft, so the
+[EAQuire](https://github.com/SamuiRo/EAQuire) (formerly EANyra) and attach the result to that draft, so the
 visual lives on the draft card instead of in a separate folder.
 
 A draft's **media plan** (`draft_get().media`) is an ordered list of
